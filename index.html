@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10151d">
+<title>NOMER HUNTER</title>
+<style>
+:root{--bg:#0d1219;--panel:#151d28;--panel2:#1b2633;--line:#293747;--text:#f4f7fb;--muted:#91a0b2;--gold:#f3c969;--blue:#77b7ff;--green:#62d6a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26364a 0%,var(--bg) 55%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:520px;margin:auto;padding:20px 16px 34px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}.brand{font-weight:900;letter-spacing:1.6px;font-size:17px}.brand span{color:var(--gold)}.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:7px 10px}
+h1{font-size:28px;line-height:1.1;margin:0 0 8px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 22px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px}.stat small{color:var(--muted);display:block;font-size:11px;margin-bottom:5px}.stat b{font-size:19px}
+.card{background:linear-gradient(145deg,#1b2735,#121a24);border:1px solid #304153;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 18px 45px #0005}
+.plate-wrap{background:#e8edf2;border:5px solid #d5dce3;border-radius:11px;padding:8px 10px 7px;color:#101820;max-width:330px;margin:18px auto 15px;box-shadow:0 8px 25px #0005;position:relative}
+.plate{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:850;font-family:Arial,sans-serif;font-size:clamp(35px,10vw,49px);letter-spacing:1px;line-height:1.05;white-space:nowrap}
+.plate .region{font-size:.77em;margin-left:4px}.plate-country{position:absolute;right:9px;bottom:2px;font-size:8px;font-weight:700;letter-spacing:1px}.flag{position:absolute;right:10px;bottom:13px;width:19px;height:11px;background:linear-gradient(to bottom,#fff 0 33%,#2456a6 33% 66%,#d33 66%)}
+.plate-label{text-align:center;color:var(--muted);font-size:12px;margin-top:3px}.rarity{display:table;margin:0 auto;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;background:#293747;color:#dce7f3}
+.rarity.common{color:#c3ccd6}.rarity.uncommon{color:#78d5a5;background:#18382f}.rarity.rare{color:#78baff;background:#19324c}.rarity.epic{color:#c6a0ff;background:#33234e}.rarity.legendary{color:#ffd66f;background:#493817}
+.value{text-align:center;margin:12px 0 2px;font-weight:800;font-size:22px}.value span{color:var(--gold)}
+button{border:0;border-radius:14px;padding:15px 16px;font-size:15px;font-weight:800;cursor:pointer;color:#121820;background:linear-gradient(135deg,#f6d77f,#eeb84f);width:100%;box-shadow:0 7px 20px #dcae3b24}
+button:active{transform:scale(.985)}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 12px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:12px;color:var(--muted)}
+.collection{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px 10px;text-align:center;min-width:0}.mini-plate{background:#e8edf2;color:#111a23;border:3px solid #d1d9e0;border-radius:6px;padding:7px 3px;font-size:17px;font-weight:900;white-space:nowrap}.item .rarity{margin-top:8px;font-size:9px;padding:5px 8px}.item small{display:block;color:var(--muted);margin-top:7px;font-size:10px}
+.empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:24px 12px;border:1px dashed var(--line);border-radius:15px;font-size:13px;line-height:1.5}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 0}.nav button{padding:12px 5px;background:var(--panel);color:var(--muted);border:1px solid var(--line);font-size:12px;box-shadow:none}.nav button.active{color:var(--gold);border-color:#80652d;background:#292316}
+.notice{color:var(--muted);font-size:11px;line-height:1.5;text-align:center;margin:20px 8px 0}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263545;color:white;border:1px solid #42576d;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand">NOMER <span>HUNTER</span></div><div class="pill">🎮 DEMO · v0.1</div></header>
+  <main id="game">
+    <h1>Охоться за красивыми номерами</h1>
+    <p class="sub">Находи редкие комбинации, собирай коллекцию и поднимайся в рейтинге охотников.</p>
+    <div class="stats">
+      <div class="stat"><small>МОНЕТЫ</small><b id="coins">100</b></div>
+      <div class="stat"><small>В КОЛЛЕКЦИИ</small><b id="count">0</b></div>
+    </div>
+    <section class="card">
+      <div style="text-align:center;color:var(--muted);font-size:11px;letter-spacing:1.2px;font-weight:800">ТВОЯ ПОСЛЕДНЯЯ НАХОДКА</div>
+      <div class="plate-wrap">
+        <div class="plate" id="plate"><span>А</span><span>000</span><span>АА</span><span class="region">777</span></div>
+        <div class="flag"></div><div class="plate-country">RUS</div>
+      </div>
+      <div class="plate-label" id="regionLabel">Российский номер · регион 777</div>
+      <div class="rarity common" id="rarity">Обычный</div>
+      <div class="value" id="value">— <span>₽</span></div>
+      <button id="generate">🎰 Найти номер · 10 монет</button>
+      <div class="actions">
+        <button class="secondary" id="save" disabled>♡ В коллекцию</button>
+        <button class="secondary" id="share">↗ Поделиться</button>
+      </div>
+    </section>
+    <div class="section-head"><h2>Моя коллекция</h2><span id="collectionCount">0 номеров</span></div>
+    <section class="collection" id="collection"><div class="empty">Пока пусто. Сделай первую попытку и найди свой первый номер!</div></section>
+    <div class="nav">
+      <button class="active" data-tab="game">🎰 Генератор</button>
+      <button data-tab="collection">🚘 Коллекция</button>
+      <button data-tab="about">ℹ️ Правила</button>
+    </div>
+    <p class="notice">Демо-версия. Номера и их стоимость вымышлены и используются только внутри игры. Это не база реальных регистрационных знаков.</p>
+  </main>
+  <section id="about" class="card hidden">
+    <h2 style="margin-top:0">Как играть</h2>
+    <p class="sub">Каждая попытка стоит 10 игровых монет. Номер генерируется случайно, а редкость зависит от комбинации цифр и букв.</p>
+    <p><b>Обычный</b> — простые комбинации.</p><p><b>Необычный</b> — повторяющиеся цифры или буквы.</p><p><b>Редкий</b> — заметные сочетания.</p><p><b>Эпический</b> — красивые последовательности и повторы.</p><p><b>Легендарный</b> — особенно эффектные комбинации, например 777 или ААА.</p>
+    <button class="secondary" id="back">Вернуться в игру</button>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const letters=['А','В','Е','К','М','Н','О','Р','С','Т','У','Х'];
+const regions=['77','97','99','177','197','199','777','799','12','16','50','150','750','178','198','23',' Краснодар']; 
+const rarityInfo={
+ common:{name:'Обычный',class:'common',value:15},
+ uncommon:{name:'Необычный',class:'uncommon',value:35},
+ rare:{name:'Редкий',class:'rare',value:90},
+ epic:{name:'Эпический',class:'epic',value:250},
+ legendary:{name:'Легендарный',class:'legendary',value:1000}
+};
+let coins=Number(localStorage.getItem('nh_coins')||100);
+let collection=JSON.parse(localStorage.getItem('nh_collection')||'[]');
+let current=null;
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function makeNumber(){
+  const n=String(Math.floor(Math.random()*1000)).padStart(3,'0');
+  const a=pick(letters), b=pick(letters), c=pick(letters), region=pick(regions.filter(x=>/^\d+$/.test(x)));
+  const digits=n.split('').map(Number), same=digits.every(x=>x===digits[0]);
+  const seq=(digits[1]===digits[0]+1&&digits[2]===digits[1]+1)||(digits[1]===digits[0]-1&&digits[2]===digits[1]-1);
+  const triple=a===b&&b===c, pair=a===b||b===c||a===c;
+  let rarity='common';
+  // Weighted tiers: most numbers are ordinary; special patterns are much rarer.
+  const roll=Math.random();
+  if(same||triple) rarity=roll<.75?'legendary':'epic';
+  else if(seq||(n==='100'||n==='200'||n==='500')||(pair&&n[0]===n[1])) rarity=roll<.25?'epic':'rare';
+  else if(pair||digits.filter(x=>x===0).length>=2) rarity=roll<.35?'rare':'uncommon';
+  else if(roll<.12) rarity='uncommon';
+  const info=rarityInfo[rarity];
+  return {id:Date.now()+Math.random(),letters:a+b+c,digits:n,region,rarity,value:info.value};
+}
+function renderCurrent(){
+ if(!current)return;
+ $('plate').innerHTML=`<span>${current.letters[0]}</span><span>${current.digits}</span><span>${current.letters.slice(1)}</span><span class="region">${current.region}</span>`;
+ $('regionLabel').textContent=`Российский номер · регион ${current.region}`;
+ $('rarity').textContent=rarityInfo[current.rarity].name;
+ $('rarity').className='rarity '+rarityInfo[current.rarity].class;
+ $('value').innerHTML=`${current.value.toLocaleString('ru-RU')} <span>₽*</span>`;
+ $('save').disabled=collection.some(x=>x.id===current.id);
+}
+function persist(){localStorage.setItem('nh_coins',coins);localStorage.setItem('nh_collection',JSON.stringify(collection));}
+function renderStats(){
+ $('coins').textContent=coins.toLocaleString('ru-RU');$('count').textContent=collection.length;
+ $('collectionCount').textContent=collection.length+' '+(collection.length===1?'номер':collection.length<5?'номера':'номеров');
+}
+function renderCollection(){
+ const root=$('collection');
+ if(!collection.length){root.innerHTML='<div class="empty">Пока пусто. Сделай первую попытку и найди свой первый номер!</div>';return}
+ root.innerHTML=collection.slice().reverse().map(x=>`<div class="item"><div class="mini-plate">${x.letters[0]} ${x.digits} ${x.letters.slice(1)} <small style="display:inline;color:#344"> ${x.region}</small></div><div class="rarity ${rarityInfo[x.rarity].class}">${rarityInfo[x.rarity].name}</div><small>Игровая оценка: ${x.value} ₽*</small></div>`).join('');
+}
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+$('generate').onclick=()=>{
+ if(coins<10){toast('Не хватает монет для попытки');return}
+ coins-=10;current=makeNumber();renderCurrent();renderStats();persist();$('save').disabled=false;
+};
+$('save').onclick=()=>{
+ if(!current)return;
+ if(collection.some(x=>x.id===current.id)){toast('Этот номер уже в коллекции');return}
+ collection.push(current);persist();renderCollection();renderStats();$('save').disabled=true;toast('Номер добавлен в коллекцию!');
+};
+$('share').onclick=async()=>{
+ if(!current){toast('Сначала найди номер');return}
+ const text=`Мне выпал номер ${current.letters[0]} ${current.digits} ${current.letters.slice(1)} / ${current.region} — ${rarityInfo[current.rarity].name} в NOMER HUNTER!`;
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Результат скопирован')}}catch(e){}
+};
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
+ $('game').classList.toggle('hidden',b.dataset.tab==='about');
+ $('about').classList.toggle('hidden',b.dataset.tab!=='about');
+ if(b.dataset.tab==='collection'){ $('collection').scrollIntoView({behavior:'smooth',block:'center'}); }
+});
+$('back').onclick=()=>document.querySelector('[data-tab="game"]').click();
+renderStats();renderCollection();
+</script>
+</body></html>
