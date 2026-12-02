@@ -52,6 +52,18 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 .modal-value{font-size:13px;color:var(--muted)}
 .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
 .modal-actions .wide{grid-column:1/-1}
+
+/* Минималистичный номерной знак: без металлической рамки и серой подложки */
+.plate-shell{width:min(100%,360px);margin:auto;padding:0;background:transparent;border-radius:8px;box-shadow:none;transform:none}
+.plate-inner{height:88px;background:#fff;border:2px solid #111;border-radius:5px;color:#101010;display:flex;align-items:center;justify-content:center;position:relative;padding:0 43px 0 8px;box-shadow:none}
+.plate-inner:before,.plate-inner:after{display:none}
+.plate-main{font-family:Arial,sans-serif;font-weight:800;letter-spacing:-1.8px;font-size:clamp(35px,10vw,49px);line-height:1;color:#111}
+.plate-main .region{font-size:.76em;letter-spacing:-1px;margin-left:5px}
+.plate-side{position:absolute;right:0;top:0;bottom:0;width:38px;border-left:1.5px solid #111;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px Arial,sans-serif;background:#fff}
+.plate-bolts{display:none}
+.modal-plate-wrap{padding:10px 0;background:transparent!important}
+.modal-plate-wrap .plate-shell{max-width:340px}
+.modal-plate-wrap .plate-inner{height:88px}
 </style></head>
 <body>
 <div class="app">
@@ -120,7 +132,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 const $=id=>document.getElementById(id);
 const letters=['А','В','Е','К','М','Н','О','Р','С','Т','У','Х'];
 const regions=['77','97','99','177','197','199','777','799','12','16','50','150','750','178','198','23','36','52','66','72'];
-const tiers={common:{label:'Обычный',price:12,cls:'common',rank:1},uncommon:{label:'Необычный',price:30,cls:'uncommon',rank:2},rare:{label:'Редкий',price:75,cls:'rare',rank:3},epic:{label:'Эпический',price:180,cls:'epic',rank:4},legendary:{label:'Легендарный',price:500,cls:'legendary',rank:5}};
+const tiers={common:{label:'Обычный',min:19,max:29,cls:'common',rank:1},uncommon:{label:'Необычный',min:80,max:200,cls:'uncommon',rank:2},rare:{label:'Редкий',min:220,max:900,cls:'rare',rank:3},epic:{label:'Эпический',min:600,max:4500,cls:'epic',rank:4},legendary:{label:'Легендарный',min:5000,max:100000,cls:'legendary',rank:5}};
 let state=load();
 function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return data}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0}}}
 function saveState(){localStorage.setItem('nh_v2_state',JSON.stringify(state))}
@@ -130,20 +142,23 @@ function makeNumber(){
  const d=digits.split('').map(Number), tripleDigits=d[0]===d[1]&&d[1]===d[2], straight=(d[1]===d[0]+1&&d[2]===d[1]+1)||(d[1]===d[0]-1&&d[2]===d[1]-1);
  const sameLetters=chars[0]===chars[1]&&chars[1]===chars[2], pair=chars[0]===chars[1]||chars[1]===chars[2]||chars[0]===chars[2];
  let rarity='common',roll=Math.random();
- // Красивые комбинации имеют более высокую редкость; случайная надбавка задаёт вес уровней.
+ // Шанс легендарного оставлен прежним: изменены только распределение остальных редкостей и награды.
  if(tripleDigits&&sameLetters)rarity='legendary';
  else if(tripleDigits||sameLetters)rarity=roll<.82?'legendary':'epic';
- else if(straight&&pair)rarity='epic';
- else if(straight||pair&&d[0]===d[1])rarity=roll<.22?'epic':'rare';
- else if(pair||d.filter(x=>x===0).length>=2)rarity=roll<.25?'rare':'uncommon';
- else if(roll<.13)rarity='uncommon';
+ else {
+   const rewardRoll=Math.random();
+   if(rewardRoll<.25)rarity='common';
+   else if(rewardRoll<.55)rarity='uncommon';
+   else if(rewardRoll<.85)rarity='rare';
+   else rarity='epic';
+ }
  const id=(Date.now()+Math.random()).toString(36);
- return{id,letters:chars.join(''),digits,region,rarity,price:tiers[rarity].price,created:Date.now()};
+ const price=Math.floor(Math.random()*(tiers[rarity].max-tiers[rarity].min+1))+tiers[rarity].min;  return{id,letters:chars.join(''),digits,region,rarity,price,created:Date.now()};
 }
 function plateMarkup(n){return `<span>${n.letters[0]}</span><span>${n.digits}</span><span>${n.letters.slice(1)}</span><span class="region">${n.region}</span>`}
 function renderResult(n,animate=false){
  $('plate').innerHTML=plateMarkup(n);$('rarity').textContent=tiers[n.rarity].label.toUpperCase();$('rarity').className='rarity '+tiers[n.rarity].cls;
- $('estimate').innerHTML=`${tiers[n.rarity].price.toLocaleString('ru-RU')} <small>игровых монет</small>`;
+ $('estimate').innerHTML=`${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} <small>игровых монет</small>`;
  $('resultCaption').textContent=n.rarity==='legendary'?'Невероятная находка! Это легендарная комбинация.':'Номер добавлен в твои последние находки.';
  $('dropStatus').textContent=tiers[n.rarity].label.toUpperCase();
  if(animate){$('plateShell').classList.remove('reveal','legendary-glow');void $('plateShell').offsetWidth;$('plateShell').classList.add('reveal');if(n.rarity==='legendary')$('plateShell').classList.add('legendary-glow')}
@@ -156,7 +171,7 @@ function openResultModal(n){
  $('modalRarity').textContent=tiers[n.rarity].label.toUpperCase();
  $('modalRarity').className='rarity '+tiers[n.rarity].cls;
  $('modalTitle').textContent=n.rarity==='legendary'?'ЛЕГЕНДАРНАЯ НАХОДКА!':'Номер найден!';
- $('modalValue').textContent=tiers[n.rarity].price.toLocaleString('ru-RU')+' игровых монет';
+ $('modalValue').textContent=(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')+' игровых монет';
  $('modalSave').disabled=state.collection.some(x=>x.id===n.id);
  $('resultModal').classList.add('open');$('resultModal').setAttribute('aria-hidden','false');
 }
@@ -168,7 +183,7 @@ function addCurrentToCollection(){
 }
 function sellCurrent(){
  if(!current)return;
- const n=current,price=tiers[n.rarity].price;
+ const n=current,price=n.price??tiers[n.rarity].min;
  state.coins+=price;state.sold++;
  state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});
  saveState();render();closeResultModal();toast(`Продано за ${price} игровых монет`);
@@ -177,12 +192,12 @@ function renderStats(){
  $('coins').textContent=state.coins.toLocaleString('ru-RU');$('count').textContent=state.collection.length;
  $('marketCoins').innerHTML=`${state.coins.toLocaleString('ru-RU')} <small>монет</small>`;
  $('collectionTotal').textContent=state.collection.length;
- $('collectionValue').textContent=state.collection.reduce((s,n)=>s+tiers[n.rarity].price,0).toLocaleString('ru-RU');
+ $('collectionValue').textContent=state.collection.reduce((s,n)=>s+(n.price??tiers[n.rarity].min),0).toLocaleString('ru-RU');
  $('attempts').textContent=state.attempts;$('sold').textContent=state.sold;$('profileCount').textContent=state.collection.length;
  $('bestRarity').textContent=state.best?Object.values(tiers).find(t=>t.rank===state.best).label:'—';
  $('recentCount').textContent=state.collection.length+' сохранено';
 }
-function cardHTML(n,market=false){return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${tiers[n.rarity].price} монет</div><div class="card-buttons">${market?`<button class="secondary red" data-sell="${n.id}">Продать</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
+function cardHTML(n,market=false){return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} монет</div><div class="card-buttons">${market?`<button class="secondary red" data-sell="${n.id}">Продать</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
 function renderCollections(){
  const grid=$('collectionGrid'),recent=$('recent');
  grid.innerHTML=state.collection.length?state.collection.slice().reverse().map(n=>cardHTML(n,true)).join(''):'<div class="empty">🚘<br><b>Коллекция пока пуста</b><br>Найди номер на главной и нажми «В коллекцию».</div>';
@@ -220,7 +235,7 @@ $('modalClose').onclick=closeResultModal;
 $('resultModal').addEventListener('click',e=>{if(e.target===$('resultModal'))closeResultModal()});
 function sell(id){
  const i=state.collection.findIndex(n=>n.id===id);if(i<0)return;
- const n=state.collection[i],price=tiers[n.rarity].price;
+ const n=state.collection[i],price=n.price??tiers[n.rarity].min;
  state.collection.splice(i,1);state.coins+=price;state.sold++;state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});
  saveState();render();toast(`Продано за ${price} игровых монет`);
 }
