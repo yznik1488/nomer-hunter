@@ -24,7 +24,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 .secondary{border:1px solid #34485e;background:#1a2939;color:#eef3f8;border-radius:14px;padding:13px 10px;font-weight:800;font-size:12px;transition:.15s}.secondary.green{border-color:#326b59;background:#15382e;color:#83e5b9}.secondary.red{border-color:#714448;background:#382126;color:#ff9b9b}
 .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.result-actions .wide{grid-column:1/-1}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 12px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
-.collection-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.number-card{border:1px solid var(--stroke);background:linear-gradient(145deg,#172333,#101822);border-radius:16px;padding:11px;min-width:0;animation:cardIn .3s ease both}.number-card .mini-plate{background:linear-gradient(#fff,#e4e9ed);color:#101820;border:3px solid #aeb9c4;border-radius:6px;padding:9px 3px;text-align:center;font:900 17px Arial;white-space:nowrap;box-shadow:0 4px 10px #0004}.number-card .rarity{margin:9px auto 6px;display:table;font-size:8px;padding:5px 8px}.number-card .price{text-align:center;font-size:12px;font-weight:800}.number-card .card-buttons{display:flex;gap:6px;margin-top:9px}.number-card button{flex:1;padding:8px 4px;font-size:10px;border-radius:9px}.empty{grid-column:1/-1;text-align:center;border:1px dashed #35475b;border-radius:17px;padding:27px 15px;color:var(--muted);font-size:13px;line-height:1.6}
+.showcase-panel{margin:18px 0 20px;padding:15px;border:1px solid #6b5734;background:radial-gradient(circle at 90% 0%,#8d68252c,transparent 48%),linear-gradient(145deg,#241f16,#111a26 75%);border-radius:20px;box-shadow:0 12px 30px #0004}.showcase-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.showcase-head b{font-size:15px;color:#ffe09a}.showcase-head span{font-size:9px;color:#b9a477;letter-spacing:.8px}.showcase-copy{font-size:10px;line-height:1.45;color:#9eacbc;margin:0 0 12px}.showcase-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}.showcase-slot{min-width:0;min-height:84px;padding:9px;border:1px dashed #665638;border-radius:13px;background:#0d141e88;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}.showcase-slot .mini-plate{width:100%;padding:8px 2px;background:linear-gradient(#fff,#e4e9ed);color:#101820;border:2px solid #b9c3cc;border-radius:5px;text-align:center;font:900 15px Arial;white-space:nowrap}.showcase-slot small{font-size:9px;color:#c5b17e}.showcase-empty{font-size:10px;color:#8798aa;text-align:center}.showcase-slot button{font-size:9px;padding:6px 9px;border-radius:8px}.number-card .showcase-add{border-color:#6b5734;background:#292316;color:#ffe09a}.collection-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.number-card{border:1px solid var(--stroke);background:linear-gradient(145deg,#172333,#101822);border-radius:16px;padding:11px;min-width:0;animation:cardIn .3s ease both}.number-card .mini-plate{background:linear-gradient(#fff,#e4e9ed);color:#101820;border:3px solid #aeb9c4;border-radius:6px;padding:9px 3px;text-align:center;font:900 17px Arial;white-space:nowrap;box-shadow:0 4px 10px #0004}.number-card .rarity{margin:9px auto 6px;display:table;font-size:8px;padding:5px 8px}.number-card .price{text-align:center;font-size:12px;font-weight:800}.number-card .card-buttons{display:flex;gap:6px;margin-top:9px}.number-card button{flex:1;padding:8px 4px;font-size:10px;border-radius:9px}.empty{grid-column:1/-1;text-align:center;border:1px dashed #35475b;border-radius:17px;padding:27px 15px;color:var(--muted);font-size:13px;line-height:1.6}
 @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}.reveal{animation:reveal .65s cubic-bezier(.2,.8,.2,1)}@keyframes reveal{0%{opacity:0;transform:translateY(15px) rotateX(18deg) scale(.88);filter:blur(5px)}65%{opacity:1;transform:translateY(-3px) rotateX(-2deg) scale(1.02);filter:blur(0)}100%{transform:none}}
 .legendary-glow{animation:glow 1.4s ease-in-out 2}@keyframes glow{0%,100%{box-shadow:0 12px 30px #0008,0 0 0 1px #fff8}50%{box-shadow:0 12px 35px #0008,0 0 28px #f2c86d99}}
 .subhead{font-size:12px;color:var(--muted);margin:0 0 15px;line-height:1.5}.list-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--stroke);font-size:13px}.list-row:last-child{border:0}
@@ -95,6 +95,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <section class="page" id="page-collection">
 <div class="eyebrow">Твоя собственная подборка</div><h1 class="hero-title">Коллекция</h1><p class="lead">Сохраняй самые красивые комбинации. Дубликаты в коллекцию не добавляются.</p>
 <div class="stats"><div class="stat"><small>СОБРАНО НОМЕРОВ</small><b id="collectionTotal">0</b></div><div class="stat"><small>ОБЩАЯ ОЦЕНКА</small><b id="collectionValue">0</b></div></div>
+<div class="showcase-panel"><div class="showcase-head"><b>✦ Витрина почёта</b><span id="showcaseCount">0 / 5</span></div><p class="showcase-copy">Выбери до пяти лучших номеров — они будут красоваться здесь отдельно от основной коллекции.</p><div class="showcase-slots" id="showcaseGrid"></div></div>
 <div class="collection-toolbar"><div><b>Мои номера</b><span id="collectionSort">Новые сверху</span></div><button class="secondary red" id="sellAll" disabled>ПРОДАТЬ ВСЁ</button></div><div class="collection-grid" id="collectionGrid"></div>
 </section>
 
@@ -121,7 +122,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <div class="eyebrow">Игрок NOMER HUNTER</div><h1 class="hero-title">Профиль</h1><p class="lead">Твоя статистика охотника.</p>
 <div class="profile-card"><div class="avatar">👤</div><div><b id="playerName">Охотник</b><div class="muted" id="playerRank" style="font-size:11px;margin-top:4px">Новичок · 0 открытий</div></div></div>
 <div class="stats"><div class="stat"><small>ПОПЫТОК</small><b id="attempts">0</b></div><div class="stat"><small>ПРОДАНО</small><b id="sold">0</b></div><div class="stat"><small>ЛУЧШАЯ РЕДКОСТЬ</small><b id="bestRarity">—</b></div><div class="stat"><small>В КОЛЛЕКЦИИ</small><b id="profileCount">0</b></div></div>
-<div class="panel"><div class="list-row"><span>Версия игры</span><b>0.9.0</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сброс демо-прогресса</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
+<div class="panel"><div class="list-row"><span>Версия игры</span><b>1.0.0</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сброс демо-прогресса</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
 <p class="note">В этой демоверсии профиль и прогресс хранятся локально. Для общего рейтинга и синхронизации подключим сервер.</p>
 </section>
 </div>
@@ -163,9 +164,35 @@ const levels=[
 {id:3,cost:10000,unlock:10000,label:'Профессионал',odds:[.96,.03,.008,.0018,.0002,0]},
 {id:4,cost:100000,unlock:100000,label:'Максимальный',odds:[.9845,.012,.0025,.00045,.00005,.0005]}
 ];
+// Базовые игровые диапазоны по уровню: на старте оставляем прежние цены,
+// на более дорогих уровнях повышаем минимальную стоимость каждой находки.
+const levelPriceRanges={
+ 1:{common:[19,29],uncommon:[80,200],rare:[220,900],epic:[600,4500],legendary:[5000,100000],jackpot:[150000,300000]},
+ 2:{common:[150,160],uncommon:[250,650],rare:[700,5000],epic:[5000,25000],legendary:[25000,150000],jackpot:[150000,300000]},
+ 3:{common:[1500,2000],uncommon:[2500,7000],rare:[7000,25000],epic:[25000,80000],legendary:[80000,200000],jackpot:[150000,300000]},
+ 4:{common:[15000,20000],uncommon:[20000,50000],rare:[50000,100000],epic:[100000,200000],legendary:[200000,300000],jackpot:[150000,300000]}
+};
+function estimatePlatePrice(lettersText,digits,region,basePrice){
+ const sameLetters=lettersText[0]===lettersText[1]&&lettersText[1]===lettersText[2];
+ const ds=digits.split('').map(Number);
+ const tripleDigits=ds[0]===ds[1]&&ds[1]===ds[2];
+ const mirror=ds[0]===ds[2]&&ds[0]!==ds[1];
+ const sequence=(ds[1]===ds[0]+1&&ds[2]===ds[1]+1)||(ds[1]===ds[0]-1&&ds[2]===ds[1]-1);
+ const premiumRegion=['77','97','99','177','197','199','777','799'].includes(region);
+ let price=basePrice;
+ if(sameLetters)price*=24;
+ if(tripleDigits)price*=35;
+ if(mirror)price*=2.2;
+ if(sequence)price*=1.8;
+ if(premiumRegion)price*=2.5;
+ // Исключительная комбинация: три одинаковые буквы + три одинаковые цифры + код 777.
+ if(sameLetters&&tripleDigits&&region==='777')price=Math.max(price,3000000);
+ return Math.round(price/10)*10;
+}
+
 
 let state=load();state.unlockedLevel=Math.max(1,Math.min(4,state.unlockedLevel||1));state.level=Math.max(1,Math.min(state.unlockedLevel,state.level||1));
-function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return Object.assign({dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null},data)}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false,dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null}}}
+function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return Object.assign({dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[]},data)}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false,dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[]}}}
 function dayKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
 function previousDayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)}
 function refreshDailySales(){if(state.dailySalesDate!==dayKey()){state.dailySalesDate=dayKey();state.dailySalesCount=0;state.dailyTaskClaimedDate=null;saveState()}}
@@ -181,7 +208,7 @@ function makeNumber(){
  for(const [name,index] of [['common',0],['uncommon',1],['rare',2],['epic',3],['legendary',4],['jackpot',5]]){sum+=odds[index];if(roll<sum){rarity=name;break}}
  if((tripleDigits||sameLetters)&&rarity==='common')rarity='uncommon';
  const id=(Date.now()+Math.random()).toString(36);
- const price=Math.floor(Math.random()*(tiers[rarity].max-tiers[rarity].min+1))+tiers[rarity].min;  return{id,letters:chars.join(''),digits,region,rarity,price,created:Date.now()};
+ const range=levelPriceRanges[state.level][rarity]||[tiers[rarity].min,tiers[rarity].max];const basePrice=Math.floor(Math.random()*(range[1]-range[0]+1))+range[0];const price=estimatePlatePrice(chars.join(''),digits,region,basePrice);return{id,letters:chars.join(''),digits,region,rarity,price,created:Date.now(),level:state.level};
 }
 function plateMarkup(n){return `<span>${n.letters[0]}</span><span>${n.digits}</span><span>${n.letters.slice(1)}</span><span class="region">${n.region}</span>`}
 function renderResult(n,animate=false){
@@ -235,15 +262,38 @@ function renderStats(){
  $('bestRarity').textContent=state.best?Object.values(tiers).find(t=>t.rank===state.best).label:'—';
  $('recentCount').textContent=state.collection.length+' сохранено';
 }
-function cardHTML(n,market=false){return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} монет</div><div class="card-buttons">${market?`<button class="secondary red" data-sell="${n.id}">Продать</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
+function cardHTML(n,market=false){const featured=(state.showcase||[]).includes(n.id);return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} монет</div><div class="card-buttons">${market?`<button class="secondary red" data-sell="${n.id}">Продать</button><button class="secondary showcase-add" data-showcase-add="${n.id}">${featured?'В витрине':'В витрину'}</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
+function renderShowcase(){
+ const ids=(state.showcase||[]).filter(id=>state.collection.some(n=>n.id===id)).slice(0,5);state.showcase=ids;
+ $('showcaseCount').textContent=`${ids.length} / 5`;
+ const slots=[];
+ for(let i=0;i<5;i++){
+  const n=state.collection.find(x=>x.id===ids[i]);
+  if(n)slots.push(`<div class="showcase-slot"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small>${n.region}</small></div><small>${(n.price??0).toLocaleString('ru-RU')} монет</small><button class="secondary red" data-showcase-remove="${n.id}">УБРАТЬ</button></div>`);
+  else slots.push('<div class="showcase-slot"><span class="showcase-empty">✧<br>Свободное место</span></div>');
+ }
+ $('showcaseGrid').innerHTML=slots.join('');
+ document.querySelectorAll('[data-showcase-remove]').forEach(b=>b.onclick=()=>toggleShowcase(b.dataset.showcaseRemove));
+}
+function toggleShowcase(id){
+ state.showcase=state.showcase||[];const index=state.showcase.indexOf(id);
+ if(index>=0){state.showcase.splice(index,1);toast('Номер убран с витрины')}else{
+  if(state.showcase.length>=5){toast('В витрине уже 5 номеров. Убери один, чтобы добавить новый.');return}
+  if(!state.collection.some(n=>n.id===id)){toast('Сначала сохрани номер в коллекцию');return}
+  state.showcase.push(id);toast('Номер добавлен в витрину почёта')
+ }
+ saveState();render();
+}
 function renderCollections(){
  const grid=$('collectionGrid'),recent=$('recent');
  grid.innerHTML=state.collection.length?state.collection.slice().reverse().map(n=>cardHTML(n,true)).join(''):'<div class="empty">🚘<br><b>Коллекция пока пуста</b><br>Найди номер на главной и нажми «В коллекцию».</div>';
  recent.innerHTML=state.collection.length?state.collection.slice(-2).reverse().map(n=>cardHTML(n,false)).join(''):'<div class="empty">Первые находки появятся здесь после сохранения.</div>';
+ renderShowcase();
  document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sell(b.dataset.sell));
+ document.querySelectorAll('[data-showcase-add]').forEach(b=>b.onclick=()=>toggleShowcase(b.dataset.showcaseAdd));
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{showPage('home');toast('Этот номер уже сохранён в коллекции')});
 }
-function sellAll(){if(!state.collection.length)return;const total=state.collection.reduce((sum,n)=>sum+(n.price??tiers[n.rarity].min),0);if(!confirm(`Продать все ${state.collection.length} номеров за ${total.toLocaleString('ru-RU')} монет?`))return;const items=state.collection.slice();for(const n of items){const price=n.price??tiers[n.rarity].min;state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});}state.collection=[];saveState();render();toast(`Все номера проданы за ${total.toLocaleString('ru-RU')} монет`)}
+function sellAll(){if(!state.collection.length)return;const total=state.collection.reduce((sum,n)=>sum+(n.price??tiers[n.rarity].min),0);if(!confirm(`Продать все ${state.collection.length} номеров за ${total.toLocaleString('ru-RU')} монет?`))return;const items=state.collection.slice();for(const n of items){const price=n.price??tiers[n.rarity].min;state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});}state.collection=[];state.showcase=[];saveState();render();toast(`Все номера проданы за ${total.toLocaleString('ru-RU')} монет`)}
 function renderSales(){$('salesHistory').innerHTML=state.sales.length?state.sales.slice().reverse().slice(0,8).map(s=>`<div class="list-row"><span>${s.name} · ${s.date}</span><b style="color:var(--green)">+${s.price}</b></div>`).join(''):'<div class="empty">Пока сделок нет</div>'}
 function render(){renderStats();renderCollections();renderSales();renderLevels();updateGenerateButton()}
 
@@ -290,7 +340,7 @@ $('resultModal').addEventListener('click',e=>{if(e.target===$('resultModal'))clo
 function sell(id){
  const i=state.collection.findIndex(n=>n.id===id);if(i<0)return;
  const n=state.collection[i],price=n.price??tiers[n.rarity].min;
- state.collection.splice(i,1);state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});
+ state.collection.splice(i,1);state.showcase=(state.showcase||[]).filter(id=>id!==n.id);state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});
  saveState();render();toast(`Продано за ${price} игровых монет`);
 }
 $('share').onclick=async()=>{if(!current)return;const t=`Мне выпал номер ${current.letters[0]} ${current.digits} ${current.letters.slice(1)} / ${current.region} — ${tiers[current.rarity].label} в NOMER HUNTER!`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Результат скопирован')}}catch(e){}};
