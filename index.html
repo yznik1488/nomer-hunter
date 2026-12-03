@@ -66,14 +66,18 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 .modal-plate-wrap .plate-inner{height:104px}
 .plate-region{font:900 clamp(34px,8vw,56px)/.95 Arial,sans-serif;color:#111}.plate-side small{font-size:clamp(8px,2vw,12px);letter-spacing:1px}.plate-side .flag{width:30px;height:18px;margin-top:4px}
 .level-box{margin:0 0 14px;padding:13px;border:1px solid #34485e;border-radius:17px;background:#101823}.level-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.level-top b{font-size:13px}.level-top span{font-size:10px;color:var(--muted)}.level-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.level-btn{border:1px solid #34485e;background:#172333;color:#dbe5ef;border-radius:12px;padding:10px 3px;font-size:11px;font-weight:900}.level-btn small{display:block;font-size:9px;color:#91a1b4;margin-top:4px}.level-btn.active{border-color:#f2c86d;background:#3a2d15;color:#ffe09a}.level-btn.locked{opacity:.42}.level-info{font-size:10px;color:var(--muted);margin:9px 2px 0;line-height:1.4}
+
+.online-pill{font-size:9px;letter-spacing:1px;color:#8fa4b8;border:1px solid #293b4f;border-radius:20px;padding:8px 10px;font-weight:850}.online-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#62d6a2;margin-right:5px;box-shadow:0 0 8px #62d6a2}
+.channel-promo{margin:0 0 16px;padding:15px;border-radius:18px;border:1px solid #6c5730;background:radial-gradient(circle at 90% 0%,#8d68252c,transparent 45%),linear-gradient(140deg,#282315,#151c25 75%);box-shadow:0 12px 30px #0003}.promo-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.promo-tag{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#f2c86d}.promo-gift{font-weight:950;font-size:18px;color:#ffe09a}.channel-promo>b{font-size:15px}.channel-promo p{font-size:11px;color:#aab8c8;margin:5px 0 12px}.promo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.promo-actions button{font-size:10px;padding:11px 6px;border-radius:11px}.channel-promo>small{display:block;color:#8798aa;font-size:9px;line-height:1.4;margin-top:9px}.collection-toolbar{display:flex;align-items:center;justify-content:space-between;margin:19px 0 12px}.collection-toolbar>div{display:flex;flex-direction:column;gap:4px}.collection-toolbar b{font-size:16px}.collection-toolbar span{font-size:10px;color:var(--muted)}#sellAll{padding:10px 12px;font-size:9px;letter-spacing:.5px}.collection-summary{display:flex;gap:8px;margin:12px 0}.collection-summary>div{flex:1;padding:12px;border:1px solid #2b3c50;border-radius:14px;background:linear-gradient(145deg,#172536,#101822)}.collection-summary small{display:block;color:#91a1b4;font-size:9px;letter-spacing:.7px;margin-bottom:5px}.collection-summary b{font-size:16px}.number-card{box-shadow:0 8px 22px #0002}.number-card .mini-plate{border-width:2px;border-color:#c3ccd4;box-shadow:0 4px 12px #0005}.number-card .card-buttons button{font-weight:850}
 </style></head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">NOMER <i>HUNTER</i></div><button class="secondary" id="channelBtn" style="padding:9px 11px;font-size:10px;letter-spacing:.5px">✈ TELEGRAM CHANNEL</button></header>
+<header class="top"><div class="brand">NOMER <i>HUNTER</i></div><div class="online-pill"><i></i> LIVE GAME</div></header>
 
 <section class="page active" id="page-home">
 <div class="eyebrow">Твоя охота начинается</div><h1 class="hero-title">Поймай номер,<br>который запомнят.</h1>
 <p class="lead">Открывай комбинации, собирай редкие номера и пополняй свою коллекцию.</p>
+<div class="channel-promo"><div class="promo-top"><span class="promo-tag">БОНУС НОВИЧКА</span><span class="promo-gift">+5 000 🪙</span></div><b>Подпишись на наш Telegram-канал</b><p>Новости игры, обновления и бонусы для охотников.</p><div class="promo-actions"><button class="secondary" id="channelBtn">ОТКРЫТЬ TELEGRAM-КАНАЛ ↗</button><button class="primary" id="claimBonus">ЗАБРАТЬ 5 000</button></div><small id="bonusHint">Бонус можно получить один раз на этом устройстве после подписки.</small></div>
 <div class="stats"><div class="stat"><small>ИГРОВЫЕ МОНЕТЫ</small><b id="coins">1000</b></div><div class="stat"><small>НОМЕРОВ НАЙДЕНО</small><b id="count">0</b></div></div>
 <div class="level-box"><div class="level-top"><b>Уровень открытия</b><span id="levelStatus">Ур. 1 · доступен</span></div><div class="level-grid" id="levelGrid"></div><div class="level-info" id="levelInfo"></div><button class="secondary" id="unlockLevel" style="width:100%;margin-top:10px">ОТКРЫТЬ СЛЕДУЮЩИЙ УРОВЕНЬ</button></div>
 <div class="panel">
@@ -90,7 +94,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <section class="page" id="page-collection">
 <div class="eyebrow">Твоя собственная подборка</div><h1 class="hero-title">Коллекция</h1><p class="lead">Сохраняй самые красивые комбинации. Дубликаты в коллекцию не добавляются.</p>
 <div class="stats"><div class="stat"><small>СОБРАНО НОМЕРОВ</small><b id="collectionTotal">0</b></div><div class="stat"><small>ОБЩАЯ ОЦЕНКА</small><b id="collectionValue">0</b></div></div>
-<div class="section-head"><h2>Мои номера</h2><span id="collectionSort">Новые сверху</span></div><div class="collection-grid" id="collectionGrid"></div>
+<div class="collection-toolbar"><div><b>Мои номера</b><span id="collectionSort">Новые сверху</span></div><button class="secondary red" id="sellAll" disabled>ПРОДАТЬ ВСЁ</button></div><div class="collection-grid" id="collectionGrid"></div>
 </section>
 
 <section class="page" id="page-market">
@@ -101,9 +105,9 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 
 <section class="page" id="page-profile">
 <div class="eyebrow">Игрок NOMER HUNTER</div><h1 class="hero-title">Профиль</h1><p class="lead">Твоя статистика охотника.</p>
-<div class="profile-card"><div class="avatar">👤</div><div><b id="playerName">Охотник</b><div class="muted" style="font-size:11px;margin-top:4px">Новичок · уровень 1</div></div></div>
+<div class="profile-card"><div class="avatar">👤</div><div><b id="playerName">Охотник</b><div class="muted" id="playerRank" style="font-size:11px;margin-top:4px">Новичок · 0 открытий</div></div></div>
 <div class="stats"><div class="stat"><small>ПОПЫТОК</small><b id="attempts">0</b></div><div class="stat"><small>ПРОДАНО</small><b id="sold">0</b></div><div class="stat"><small>ЛУЧШАЯ РЕДКОСТЬ</small><b id="bestRarity">—</b></div><div class="stat"><small>В КОЛЛЕКЦИИ</small><b id="profileCount">0</b></div></div>
-<div class="panel"><div class="list-row"><span>Версия игры</span><b>0.7.1</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сброс демо-прогресса</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
+<div class="panel"><div class="list-row"><span>Версия игры</span><b>0.8.1</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сброс демо-прогресса</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
 <p class="note">В этой демоверсии профиль и прогресс хранятся локально. Для общего рейтинга и синхронизации подключим сервер.</p>
 </section>
 </div>
@@ -135,17 +139,17 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 const $=id=>document.getElementById(id);
 const letters=['А','В','Е','К','М','Н','О','Р','С','Т','У','Х'];
 const regions=['77','97','99','177','197','199','777','799','12','16','50','150','750','178','198','23','36','52','66','72'];
-const tiers={common:{label:'Обычный',min:19,max:29,cls:'common',rank:1},uncommon:{label:'Необычный',min:80,max:200,cls:'uncommon',rank:2},rare:{label:'Редкий',min:220,max:900,cls:'rare',rank:3},epic:{label:'Эпический',min:600,max:4500,cls:'epic',rank:4},legendary:{label:'Легендарный',min:5000,max:100000,cls:'legendary',rank:5}};
+const tiers={common:{label:'Обычный',min:19,max:29,cls:'common',rank:1},uncommon:{label:'Необычный',min:80,max:200,cls:'uncommon',rank:2},rare:{label:'Редкий',min:220,max:900,cls:'rare',rank:3},epic:{label:'Эпический',min:600,max:4500,cls:'epic',rank:4},legendary:{label:'Легендарный',min:5000,max:100000,cls:'legendary',rank:5},jackpot:{label:'ДЖЕКПОТ',min:150000,max:300000,cls:'legendary',rank:6}};
 
 const levels=[
-{id:1,cost:100,unlock:0,label:'Стартовый',odds:[.75,.17,.06,.018,.002]},
-{id:2,cost:1000,unlock:1000,label:'Продвинутый',odds:[.90,.07,.02,.009,.001]},
-{id:3,cost:10000,unlock:10000,label:'Профессионал',odds:[.96,.03,.008,.0018,.0002]},
-{id:4,cost:100000,unlock:100000,label:'Максимальный',odds:[.985,.012,.0025,.00045,.00005]}
+{id:1,cost:100,unlock:0,label:'Стартовый',odds:[.75,.17,.06,.018,.002,0]},
+{id:2,cost:1000,unlock:1000,label:'Продвинутый',odds:[.90,.07,.02,.009,.001,0]},
+{id:3,cost:10000,unlock:10000,label:'Профессионал',odds:[.96,.03,.008,.0018,.0002,0]},
+{id:4,cost:100000,unlock:100000,label:'Максимальный',odds:[.9845,.012,.0025,.00045,.00005,.0005]}
 ];
 
 let state=load();state.unlockedLevel=Math.max(1,Math.min(4,state.unlockedLevel||1));state.level=Math.max(1,Math.min(state.unlockedLevel,state.level||1));
-function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return data}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0}}}
+function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return data}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false}}}
 function saveState(){localStorage.setItem('nh_v2_state',JSON.stringify(state))}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function makeNumber(){
@@ -153,7 +157,7 @@ function makeNumber(){
  const d=digits.split('').map(Number), tripleDigits=d[0]===d[1]&&d[1]===d[2], straight=(d[1]===d[0]+1&&d[2]===d[1]+1)||(d[1]===d[0]-1&&d[2]===d[1]-1);
  const sameLetters=chars[0]===chars[1]&&chars[1]===chars[2], pair=chars[0]===chars[1]||chars[1]===chars[2]||chars[0]===chars[2];
  const odds=levels[state.level-1].odds;let rarity='common',roll=Math.random(),sum=0;
- for(const [name,index] of [['common',0],['uncommon',1],['rare',2],['epic',3],['legendary',4]]){sum+=odds[index];if(roll<sum){rarity=name;break}}
+ for(const [name,index] of [['common',0],['uncommon',1],['rare',2],['epic',3],['legendary',4],['jackpot',5]]){sum+=odds[index];if(roll<sum){rarity=name;break}}
  if((tripleDigits||sameLetters)&&rarity==='common')rarity='uncommon';
  const id=(Date.now()+Math.random()).toString(36);
  const price=Math.floor(Math.random()*(tiers[rarity].max-tiers[rarity].min+1))+tiers[rarity].min;  return{id,letters:chars.join(''),digits,region,rarity,price,created:Date.now()};
@@ -162,7 +166,7 @@ function plateMarkup(n){return `<span>${n.letters[0]}</span><span>${n.digits}</s
 function renderResult(n,animate=false){
  $('plate').innerHTML=plateMarkup(n);$('plateRegion').textContent=n.region;$('rarity').textContent=tiers[n.rarity].label.toUpperCase();$('rarity').className='rarity '+tiers[n.rarity].cls;
  $('estimate').innerHTML=`${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} <small>игровых монет</small>`;
- $('resultCaption').textContent=n.rarity==='legendary'?'Невероятная находка! Это легендарная комбинация.':'Номер добавлен в твои последние находки.';
+ $('resultCaption').textContent=n.rarity==='jackpot'?'ДЖЕКПОТ! Невероятная находка на максимальном уровне!':n.rarity==='legendary'?'Невероятная находка! Это легендарная комбинация.':'Номер добавлен в твои последние находки.';
  $('dropStatus').textContent=tiers[n.rarity].label.toUpperCase();
  if(animate){$('plateShell').classList.remove('reveal','legendary-glow');void $('plateShell').offsetWidth;$('plateShell').classList.add('reveal');if(n.rarity==='legendary')$('plateShell').classList.add('legendary-glow')}
  $('save').disabled=state.collection.some(x=>x.id===n.id);$('share').disabled=false;$('next').disabled=false;
@@ -173,7 +177,7 @@ function openResultModal(n){
  $('modalGlow').className='modal-plate-wrap '+n.rarity;
  $('modalRarity').textContent=tiers[n.rarity].label.toUpperCase();
  $('modalRarity').className='rarity '+tiers[n.rarity].cls;
- $('modalTitle').textContent=n.rarity==='legendary'?'ЛЕГЕНДАРНАЯ НАХОДКА!':'Номер найден!';
+ $('modalTitle').textContent=n.rarity==='jackpot'?'ДЖЕКПОТ · 300 000 МОНЕТ':n.rarity==='legendary'?'ЛЕГЕНДАРНАЯ НАХОДКА!':'Номер найден!';
  $('modalValue').textContent=(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')+' игровых монет';
  $('modalSave').disabled=state.collection.some(x=>x.id===n.id);
  $('resultModal').classList.add('open');$('resultModal').setAttribute('aria-hidden','false');
@@ -191,12 +195,15 @@ function sellCurrent(){
  state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});
  saveState();render();closeResultModal();toast(`Продано за ${price} игровых монет`);
 }
+function getPlayerRank(){const a=state.attempts;return a>=500?'Легенда':a>=150?'Эксперт':a>=50?'Профессионал':a>=10?'Любитель':'Новичок'}
 function renderStats(){
  $('coins').textContent=state.coins.toLocaleString('ru-RU');$('count').textContent=state.collection.length;
  $('marketCoins').innerHTML=`${state.coins.toLocaleString('ru-RU')} <small>монет</small>`;
  $('collectionTotal').textContent=state.collection.length;
  $('collectionValue').textContent=state.collection.reduce((s,n)=>s+(n.price??tiers[n.rarity].min),0).toLocaleString('ru-RU');
- $('attempts').textContent=state.attempts;$('sold').textContent=state.sold;$('profileCount').textContent=state.collection.length;
+ $('attempts').textContent=state.attempts;$('sold').textContent=state.sold;$('playerRank').textContent=`${getPlayerRank()} · ${state.attempts} открытий`;
+ $('sellAll').disabled=state.collection.length===0;$('sellAll').textContent=state.collection.length?`ПРОДАТЬ ВСЁ · ${state.collection.length}`:'ПРОДАТЬ ВСЁ';
+ $('claimBonus').disabled=!!state.bonusClaimed;$('claimBonus').textContent=state.bonusClaimed?'БОНУС ПОЛУЧЕН':'ЗАБРАТЬ 5 000';$('bonusHint').textContent=state.bonusClaimed?'Бонус уже был начислен на этом устройстве.':'Нажми после подписки. Подписку демоверсия автоматически не проверяет.';$('profileCount').textContent=state.collection.length;
  $('bestRarity').textContent=state.best?Object.values(tiers).find(t=>t.rank===state.best).label:'—';
  $('recentCount').textContent=state.collection.length+' сохранено';
 }
@@ -208,6 +215,7 @@ function renderCollections(){
  document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sell(b.dataset.sell));
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{showPage('home');toast('Этот номер уже сохранён в коллекции')});
 }
+function sellAll(){if(!state.collection.length)return;const total=state.collection.reduce((sum,n)=>sum+(n.price??tiers[n.rarity].min),0);if(!confirm(`Продать все ${state.collection.length} номеров за ${total.toLocaleString('ru-RU')} монет?`))return;const items=state.collection.slice();for(const n of items){const price=n.price??tiers[n.rarity].min;state.coins+=price;state.sold++;state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});}state.collection=[];saveState();render();toast(`Все номера проданы за ${total.toLocaleString('ru-RU')} монет`)}
 function renderSales(){$('salesHistory').innerHTML=state.sales.length?state.sales.slice().reverse().slice(0,8).map(s=>`<div class="list-row"><span>${s.name} · ${s.date}</span><b style="color:var(--green)">+${s.price}</b></div>`).join(''):'<div class="empty">Пока сделок нет</div>'}
 function render(){renderStats();renderCollections();renderSales();renderLevels();updateGenerateButton()}
 
@@ -258,8 +266,15 @@ function sell(id){
 $('share').onclick=async()=>{if(!current)return;const t=`Мне выпал номер ${current.letters[0]} ${current.digits} ${current.letters.slice(1)} / ${current.region} — ${tiers[current.rarity].label} в NOMER HUNTER!`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Результат скопирован')}}catch(e){}};
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$('toCollection').onclick=()=>showPage('collection');
+$('toCollection').onclick=()=>showPage('collection');$('sellAll').onclick=sellAll;
 $('reset').onclick=()=>{if(confirm('Сбросить весь прогресс демоверсии?')){localStorage.removeItem('nh_v2_state');state=load();current=null;render();showPage('home');$('plate').innerHTML='<span>А</span><span>000</span><span>АА</span><span class="region">777</span>';$('rarity').textContent='ОБЫЧНЫЙ';$('rarity').className='rarity common';$('estimate').innerHTML='— <small>игровых монет</small>';$('resultCaption').textContent='Нажми кнопку, чтобы найти первый номер';$('save').disabled=true;$('share').disabled=true;$('next').disabled=true;toast('Прогресс демоверсии сброшен')}};
 $('channelBtn').onclick=()=>window.open('https://t.me/NomerHunter','_blank','noopener,noreferrer');
+$('claimBonus').onclick=()=>{if(state.bonusClaimed){toast('Бонус уже получен');return}state.coins+=5000;state.bonusClaimed=true;saveState();render();toast('Начислено 5 000 игровых монет!')};
+
+// Тихие короткие интерфейсные звуки в стиле уведомления; звук включается после первого касания.
+let audioCtx=null,lastUiSound=0;
+function playUiSound(){try{const now=Date.now();if(now-lastUiSound<65)return;lastUiSound=now;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==='suspended')audioCtx.resume();const t=audioCtx.currentTime;[880,1174.66].forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(freq,t+i*.075);g.gain.setValueAtTime(.0001,t+i*.075);g.gain.exponentialRampToValueAtTime(.026,t+i*.075+.012);g.gain.exponentialRampToValueAtTime(.0001,t+i*.075+.16);o.connect(g);g.connect(audioCtx.destination);o.start(t+i*.075);o.stop(t+i*.075+.17)})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)playUiSound()},true);
+
 render();
 </script></body></html>
