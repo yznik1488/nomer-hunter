@@ -73,6 +73,14 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 .bonus-grid{display:grid;gap:11px;margin-top:14px}.bonus-card{padding:15px;border:1px solid #30445a;border-radius:17px;background:linear-gradient(145deg,#172536,#101822);box-shadow:0 10px 24px #0003}.bonus-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.bonus-card b{font-size:14px}.bonus-card p{font-size:11px;line-height:1.45;color:var(--muted);margin:5px 0 12px}.bonus-card .secondary,.bonus-card .primary{padding:11px 12px;font-size:10px}.bonus-card .bonus-status{font-size:9px;color:#91a1b4;font-weight:800;letter-spacing:.6px}.bonus-card .bonus-reward{font-size:16px;color:#ffe09a;font-weight:950;white-space:nowrap}.bonus-card .bonus-progress{height:6px;border-radius:9px;background:#0b111b;overflow:hidden;margin:10px 0 5px}.bonus-card .bonus-progress i{display:block;height:100%;background:linear-gradient(90deg,#d9a83e,#ffe39a);border-radius:9px}.home-channel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:11px 13px;border:1px solid #34485e;border-radius:14px;background:linear-gradient(110deg,#172536,#111a25)}.home-channel>div{display:flex;flex-direction:column;gap:3px}.home-channel-kicker{font-size:8px;letter-spacing:1px;color:#91a1b4;font-weight:850}.home-channel b{font-size:12px}.home-channel button{padding:9px 12px;font-size:9px;white-space:nowrap}.nav-btn{font-size:9px}.nav-btn strong{font-size:16px}
 @media(max-width:380px){.bottom-nav{padding-left:5px;padding-right:5px}.nav-inner{gap:1px}.nav-btn{font-size:9px}.nav-btn strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.page.active,.result-modal.open{animation:none!important}}
+
+.referral-card{margin:0 0 14px;border-color:#6b5734;background:radial-gradient(circle at 95% 0%,#8d68252c,transparent 48%),linear-gradient(145deg,#241f16,#111a26 75%)}
+.referral-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.referral-stats>div{padding:11px;border:1px solid #665638;border-radius:12px;background:#0d141e88}
+.referral-stats small{display:block;color:#b9a477;font-size:9px;font-weight:850;letter-spacing:.7px;margin-bottom:5px}
+.referral-stats b{font-size:19px;color:#ffe09a}
+.referral-link{padding:11px;border:1px dashed #665638;border-radius:11px;color:#d9c99e;font-size:10px;line-height:1.45;overflow-wrap:anywhere;margin:10px 0}
+.referral-card button{width:100%}.referral-card button:disabled{opacity:.45}
 </style></head>
 <body>
 <div class="app">
@@ -110,6 +118,17 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 
 <section class="page" id="page-bonuses">
 <div class="eyebrow">Подарки для охотников</div><h1 class="hero-title">Бонусы</h1><p class="lead">Забирай доступные подарки и следи за новыми предложениями.</p>
+<div class="bonus-card referral-card">
+ <div class="bonus-card-top"><b>Приглашай друзей</b><span class="bonus-reward">+2 000 🪙 каждому</span></div>
+ <p>Поделись своей ссылкой. Когда новый игрок впервые откроет NOMER HUNTER по ней, вы оба получите по 2 000 игровых монет.</p>
+ <div class="referral-stats">
+  <div><small>ПРИГЛАШЕНО</small><b id="refInvited">—</b></div>
+  <div><small>ЗАРАБОТАНО</small><b id="refEarned">— 🪙</b></div>
+ </div>
+ <div class="referral-link" id="refLink">Ссылка появится после запуска игры в Telegram</div>
+ <button class="primary" id="copyRefLink" type="button" disabled>СКОПИРОВАТЬ ССЫЛКУ</button>
+ <div class="bonus-status" id="refStatus">Открой игру через Telegram, чтобы загрузить реферальную ссылку.</div>
+</div>
 <div class="channel-promo"><div class="promo-top"><span class="promo-tag">БОНУС НОВИЧКА</span><span class="promo-gift">+5 000 🪙</span></div><b>Подпишись на наш Telegram-канал</b><p>Новости игры, обновления и бонусы для охотников.</p><div class="promo-actions"><button class="secondary" id="bonusChannelBtn">ОТКРЫТЬ TELEGRAM-КАНАЛ ↗</button><button class="primary" id="claimBonus">ЗАБРАТЬ 5 000</button></div><small id="bonusHint">Бонус можно получить один раз на этом устройстве после подписки. Проверка подписки пока не подключена.</small></div>
 <div class="panel"><div class="list-row"><span>Бонус за подписку</span><b>5 000 монет</b></div><div class="list-row"><span>Доступность</span><b id="bonusStatus">Можно получить</b></div></div>
 <div class="bonus-grid">
@@ -155,6 +174,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <button class="nav-btn" data-page="bonuses"><strong>✧</strong>Бонусы</button>
 <button class="nav-btn" data-page="profile"><strong>◎</strong>Профиль</button>
 </div></nav><div class="toast" id="toast"></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 /* Telegram Mini App: сообщаем о готовности и просим открыть приложение на всю доступную высоту. */
 const telegramApp=window.Telegram&&window.Telegram.WebApp;
@@ -407,5 +427,45 @@ let audioCtx=null,lastUiSound=0;
 function playUiSound(){try{const now=Date.now();if(now-lastUiSound<90)return;lastUiSound=now;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==='suspended')audioCtx.resume();const t=audioCtx.currentTime;[587.33,783.99].forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=t+i*.085;o.type='sine';o.frequency.setValueAtTime(freq,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.006,at+.035);g.gain.exponentialRampToValueAtTime(.0001,at+.24);o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.25)})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)playUiSound()},true);
 
+// Реферальная система NOMER HUNTER (Cloudflare Worker).
+const NH_API='https://nomer-hunter-api.supa1337-c7e.workers.dev';
+let referralLink='';
+function setReferralStatus(message){const el=$('refStatus');if(el)el.textContent=message}
+async function referralRequest(path){
+ const initData=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp.initData:'';
+ if(!initData)throw new Error('Открой игру через Telegram, чтобы подключить рефералку.');
+ const response=await fetch(NH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData})});
+ let data={};try{data=await response.json()}catch(e){}
+ if(!response.ok||!data.ok)throw new Error(data.error==='auth_expired'?'Данные Telegram устарели. Закрой и заново открой игру.':'Не удалось связаться с сервером. Попробуй ещё раз.');
+ return data;
+}
+async function initReferralSystem(){
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ if(!tg||!tg.initData){setReferralStatus('Реферальная система работает при запуске игры внутри Telegram.');return}
+ try{
+  setReferralStatus('Подключаем реферальную систему…');
+  await referralRequest('/api/register');
+  const firstOpen=await referralRequest('/api/claim-first-open');
+  if(firstOpen.rewarded){state.coins+=Number(firstOpen.rewardEach||2000);saveState();render();toast('За приглашение начислено +2 000 игровых монет!')}
+  const stats=await referralRequest('/api/referrals');
+  referralLink=stats.referralLink||'';
+  $('refInvited').textContent=Number(stats.invitedCount||0).toLocaleString('ru-RU');
+  $('refEarned').textContent=Number(stats.earnedCoins||0).toLocaleString('ru-RU')+' 🪙';
+  $('refLink').textContent=referralLink||'Ссылка пока недоступна';
+  $('copyRefLink').disabled=!referralLink;
+  setReferralStatus('Ссылка готова. Награды за приглашения учитываются сервером.');
+ }catch(error){setReferralStatus(error.message||'Ошибка подключения. Попробуй открыть игру заново.');}
+}
+$('copyRefLink').onclick=async()=>{
+ if(!referralLink)return;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(referralLink);
+  else if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.switchInlineQuery){window.Telegram.WebApp.switchInlineQuery(referralLink,[]);return}
+  else throw new Error('Не удалось скопировать ссылку');
+  toast('Реферальная ссылка скопирована!');
+ }catch(e){toast('Не удалось скопировать. Нажми и удерживай ссылку.');}
+};
+
 render();
+initReferralSystem();
 </script></body></html>
