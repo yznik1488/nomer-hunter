@@ -28,7 +28,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}.reveal{animation:reveal .65s cubic-bezier(.2,.8,.2,1)}@keyframes reveal{0%{opacity:0;transform:translateY(15px) rotateX(18deg) scale(.88);filter:blur(5px)}65%{opacity:1;transform:translateY(-3px) rotateX(-2deg) scale(1.02);filter:blur(0)}100%{transform:none}}
 .legendary-glow{animation:glow 1.4s ease-in-out 2}@keyframes glow{0%,100%{box-shadow:0 12px 30px #0008,0 0 0 1px #fff8}50%{box-shadow:0 12px 35px #0008,0 0 28px #f2c86d99}}
 .subhead{font-size:12px;color:var(--muted);margin:0 0 15px;line-height:1.5}.list-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--stroke);font-size:13px}.list-row:last-child{border:0}
-.bottom-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#0b111beF;backdrop-filter:blur(18px);border-top:1px solid #263547;display:flex;justify-content:center}.nav-inner{width:min(100%,530px);display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.nav-btn{background:transparent;border:0;color:#8292a5;border-radius:12px;padding:8px 2px;font-size:10px;font-weight:750}.nav-btn strong{display:block;font-size:18px;margin-bottom:3px}.nav-btn.active{color:var(--gold);background:#f2c86d12}
+.bottom-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#0b111beF;backdrop-filter:blur(18px);border-top:1px solid #263547;display:flex;justify-content:center}.nav-inner{width:min(100%,530px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{background:transparent;border:0;color:#8292a5;border-radius:12px;padding:8px 2px;font-size:10px;font-weight:750}.nav-btn strong{display:block;font-size:18px;margin-bottom:3px}.nav-btn.active{color:var(--gold);background:#f2c86d12}
 .toast{position:fixed;z-index:10;bottom:94px;left:50%;transform:translate(-50%,12px);background:#26384b;border:1px solid #455b72;color:white;padding:11px 15px;border-radius:12px;font-size:12px;opacity:0;transition:.22s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 .profile-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--stroke);border-radius:18px;background:var(--surface)}.avatar{width:49px;height:49px;border-radius:16px;background:linear-gradient(145deg,#f2d17b,#ad7b2c);display:grid;place-items:center;color:#1b1b1b;font-size:23px}
 .note{font-size:10px;line-height:1.5;color:#8292a5;text-align:center;margin:18px 8px}
@@ -69,6 +69,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 
 .online-pill{font-size:9px;letter-spacing:1px;color:#8fa4b8;border:1px solid #293b4f;border-radius:20px;padding:8px 10px;font-weight:850}.online-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#62d6a2;margin-right:5px;box-shadow:0 0 8px #62d6a2}
 .channel-promo{margin:0 0 16px;padding:15px;border-radius:18px;border:1px solid #6c5730;background:radial-gradient(circle at 90% 0%,#8d68252c,transparent 45%),linear-gradient(140deg,#282315,#151c25 75%);box-shadow:0 12px 30px #0003}.promo-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.promo-tag{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#f2c86d}.promo-gift{font-weight:950;font-size:18px;color:#ffe09a}.channel-promo>b{font-size:15px}.channel-promo p{font-size:11px;color:#aab8c8;margin:5px 0 12px}.promo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.promo-actions button{font-size:10px;padding:11px 6px;border-radius:11px}.channel-promo>small{display:block;color:#8798aa;font-size:9px;line-height:1.4;margin-top:9px}.collection-toolbar{display:flex;align-items:center;justify-content:space-between;margin:19px 0 12px}.collection-toolbar>div{display:flex;flex-direction:column;gap:4px}.collection-toolbar b{font-size:16px}.collection-toolbar span{font-size:10px;color:var(--muted)}#sellAll{padding:10px 12px;font-size:9px;letter-spacing:.5px}.collection-summary{display:flex;gap:8px;margin:12px 0}.collection-summary>div{flex:1;padding:12px;border:1px solid #2b3c50;border-radius:14px;background:linear-gradient(145deg,#172536,#101822)}.collection-summary small{display:block;color:#91a1b4;font-size:9px;letter-spacing:.7px;margin-bottom:5px}.collection-summary b{font-size:16px}.number-card{box-shadow:0 8px 22px #0002}.number-card .mini-plate{border-width:2px;border-color:#c3ccd4;box-shadow:0 4px 12px #0005}.number-card .card-buttons button{font-weight:850}
+.home-channel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:11px 13px;border:1px solid #34485e;border-radius:14px;background:linear-gradient(110deg,#172536,#111a25)}.home-channel>div{display:flex;flex-direction:column;gap:3px}.home-channel-kicker{font-size:8px;letter-spacing:1px;color:#91a1b4;font-weight:850}.home-channel b{font-size:12px}.home-channel button{padding:9px 12px;font-size:9px;white-space:nowrap}.nav-btn{font-size:9px}.nav-btn strong{font-size:16px}
 </style></head>
 <body>
 <div class="app">
@@ -77,7 +78,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <section class="page active" id="page-home">
 <div class="eyebrow">Твоя охота начинается</div><h1 class="hero-title">Поймай номер,<br>который запомнят.</h1>
 <p class="lead">Открывай комбинации, собирай редкие номера и пополняй свою коллекцию.</p>
-<div class="channel-promo"><div class="promo-top"><span class="promo-tag">БОНУС НОВИЧКА</span><span class="promo-gift">+5 000 🪙</span></div><b>Подпишись на наш Telegram-канал</b><p>Новости игры, обновления и бонусы для охотников.</p><div class="promo-actions"><button class="secondary" id="channelBtn">ОТКРЫТЬ TELEGRAM-КАНАЛ ↗</button><button class="primary" id="claimBonus">ЗАБРАТЬ 5 000</button></div><small id="bonusHint">Бонус можно получить один раз на этом устройстве после подписки.</small></div>
+<div class="home-channel"><div><span class="home-channel-kicker">НОВОСТИ И ОБНОВЛЕНИЯ</span><b>Наш Telegram-канал</b></div><button class="secondary" id="channelBtn">ОТКРЫТЬ ↗</button></div>
 <div class="stats"><div class="stat"><small>ИГРОВЫЕ МОНЕТЫ</small><b id="coins">1000</b></div><div class="stat"><small>НОМЕРОВ НАЙДЕНО</small><b id="count">0</b></div></div>
 <div class="level-box"><div class="level-top"><b>Уровень открытия</b><span id="levelStatus">Ур. 1 · доступен</span></div><div class="level-grid" id="levelGrid"></div><div class="level-info" id="levelInfo"></div><button class="secondary" id="unlockLevel" style="width:100%;margin-top:10px">ОТКРЫТЬ СЛЕДУЮЩИЙ УРОВЕНЬ</button></div>
 <div class="panel">
@@ -103,11 +104,17 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <div class="section-head"><h2>Последние сделки</h2><span>История</span></div><div id="salesHistory" class="panel"><div class="empty">Пока сделок нет</div></div>
 </section>
 
+<section class="page" id="page-bonuses">
+<div class="eyebrow">Подарки для охотников</div><h1 class="hero-title">Бонусы</h1><p class="lead">Забирай доступные подарки и следи за новыми предложениями.</p>
+<div class="channel-promo"><div class="promo-top"><span class="promo-tag">БОНУС НОВИЧКА</span><span class="promo-gift">+5 000 🪙</span></div><b>Подпишись на наш Telegram-канал</b><p>Новости игры, обновления и бонусы для охотников.</p><div class="promo-actions"><button class="secondary" id="bonusChannelBtn">ОТКРЫТЬ TELEGRAM-КАНАЛ ↗</button><button class="primary" id="claimBonus">ЗАБРАТЬ 5 000</button></div><small id="bonusHint">Бонус можно получить один раз на этом устройстве после подписки. Подписку демоверсия автоматически не проверяет.</small></div>
+<div class="panel"><div class="list-row"><span>Бонус за подписку</span><b>5 000 монет</b></div><div class="list-row"><span>Доступность</span><b id="bonusStatus">Можно получить</b></div></div>
+</section>
+
 <section class="page" id="page-profile">
 <div class="eyebrow">Игрок NOMER HUNTER</div><h1 class="hero-title">Профиль</h1><p class="lead">Твоя статистика охотника.</p>
 <div class="profile-card"><div class="avatar">👤</div><div><b id="playerName">Охотник</b><div class="muted" id="playerRank" style="font-size:11px;margin-top:4px">Новичок · 0 открытий</div></div></div>
 <div class="stats"><div class="stat"><small>ПОПЫТОК</small><b id="attempts">0</b></div><div class="stat"><small>ПРОДАНО</small><b id="sold">0</b></div><div class="stat"><small>ЛУЧШАЯ РЕДКОСТЬ</small><b id="bestRarity">—</b></div><div class="stat"><small>В КОЛЛЕКЦИИ</small><b id="profileCount">0</b></div></div>
-<div class="panel"><div class="list-row"><span>Версия игры</span><b>0.8.1</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сброс демо-прогресса</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
+<div class="panel"><div class="list-row"><span>Версия игры</span><b>0.8.2</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сброс демо-прогресса</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
 <p class="note">В этой демоверсии профиль и прогресс хранятся локально. Для общего рейтинга и синхронизации подключим сервер.</p>
 </section>
 </div>
@@ -133,6 +140,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <button class="nav-btn active" data-page="home"><strong>⌂</strong>Главная</button>
 <button class="nav-btn" data-page="collection"><strong>▦</strong>Коллекция</button>
 <button class="nav-btn" data-page="market"><strong>⇄</strong>Рынок</button>
+<button class="nav-btn" data-page="bonuses"><strong>✧</strong>Бонусы</button>
 <button class="nav-btn" data-page="profile"><strong>◎</strong>Профиль</button>
 </div></nav><div class="toast" id="toast"></div>
 <script>
@@ -203,7 +211,7 @@ function renderStats(){
  $('collectionValue').textContent=state.collection.reduce((s,n)=>s+(n.price??tiers[n.rarity].min),0).toLocaleString('ru-RU');
  $('attempts').textContent=state.attempts;$('sold').textContent=state.sold;$('playerRank').textContent=`${getPlayerRank()} · ${state.attempts} открытий`;
  $('sellAll').disabled=state.collection.length===0;$('sellAll').textContent=state.collection.length?`ПРОДАТЬ ВСЁ · ${state.collection.length}`:'ПРОДАТЬ ВСЁ';
- $('claimBonus').disabled=!!state.bonusClaimed;$('claimBonus').textContent=state.bonusClaimed?'БОНУС ПОЛУЧЕН':'ЗАБРАТЬ 5 000';$('bonusHint').textContent=state.bonusClaimed?'Бонус уже был начислен на этом устройстве.':'Нажми после подписки. Подписку демоверсия автоматически не проверяет.';$('profileCount').textContent=state.collection.length;
+ $('claimBonus').disabled=!!state.bonusClaimed;$('claimBonus').textContent=state.bonusClaimed?'БОНУС ПОЛУЧЕН':'ЗАБРАТЬ 5 000';$('bonusHint').textContent=state.bonusClaimed?'Бонус уже был начислен на этом устройстве.':'Нажми после подписки. Подписку демоверсия автоматически не проверяет.';$('bonusStatus').textContent=state.bonusClaimed?'Уже получен':'Можно получить';$('profileCount').textContent=state.collection.length;
  $('bestRarity').textContent=state.best?Object.values(tiers).find(t=>t.rank===state.best).label:'—';
  $('recentCount').textContent=state.collection.length+' сохранено';
 }
@@ -268,12 +276,12 @@ function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classLis
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $('toCollection').onclick=()=>showPage('collection');$('sellAll').onclick=sellAll;
 $('reset').onclick=()=>{if(confirm('Сбросить весь прогресс демоверсии?')){localStorage.removeItem('nh_v2_state');state=load();current=null;render();showPage('home');$('plate').innerHTML='<span>А</span><span>000</span><span>АА</span><span class="region">777</span>';$('rarity').textContent='ОБЫЧНЫЙ';$('rarity').className='rarity common';$('estimate').innerHTML='— <small>игровых монет</small>';$('resultCaption').textContent='Нажми кнопку, чтобы найти первый номер';$('save').disabled=true;$('share').disabled=true;$('next').disabled=true;toast('Прогресс демоверсии сброшен')}};
-$('channelBtn').onclick=()=>window.open('https://t.me/NomerHunter','_blank','noopener,noreferrer');
+const openChannel=()=>window.open('https://t.me/NomerHunter','_blank','noopener,noreferrer');$('channelBtn').onclick=openChannel;$('bonusChannelBtn').onclick=openChannel;
 $('claimBonus').onclick=()=>{if(state.bonusClaimed){toast('Бонус уже получен');return}state.coins+=5000;state.bonusClaimed=true;saveState();render();toast('Начислено 5 000 игровых монет!')};
 
-// Тихие короткие интерфейсные звуки в стиле уведомления; звук включается после первого касания.
+// Мягкий ненавязчивый звук нажатия: тихие синусоидальные ноты с плавным затуханием.
 let audioCtx=null,lastUiSound=0;
-function playUiSound(){try{const now=Date.now();if(now-lastUiSound<65)return;lastUiSound=now;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==='suspended')audioCtx.resume();const t=audioCtx.currentTime;[880,1174.66].forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(freq,t+i*.075);g.gain.setValueAtTime(.0001,t+i*.075);g.gain.exponentialRampToValueAtTime(.026,t+i*.075+.012);g.gain.exponentialRampToValueAtTime(.0001,t+i*.075+.16);o.connect(g);g.connect(audioCtx.destination);o.start(t+i*.075);o.stop(t+i*.075+.17)})}catch(e){}}
+function playUiSound(){try{const now=Date.now();if(now-lastUiSound<90)return;lastUiSound=now;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==='suspended')audioCtx.resume();const t=audioCtx.currentTime;[587.33,783.99].forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=t+i*.085;o.type='sine';o.frequency.setValueAtTime(freq,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.006,at+.035);g.gain.exponentialRampToValueAtTime(.0001,at+.24);o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.25)})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)playUiSound()},true);
 
 render();
