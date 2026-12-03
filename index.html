@@ -125,7 +125,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <div class="eyebrow">Игрок NOMER HUNTER</div><h1 class="hero-title">Профиль</h1><p class="lead">Твоя статистика охотника.</p>
 <div class="profile-card"><div class="avatar">👤</div><div><b id="playerName">Охотник</b><div class="muted" id="playerRank" style="font-size:11px;margin-top:4px">Новичок · 0 открытий</div></div></div>
 <div class="stats"><div class="stat"><small>ПОПЫТОК</small><b id="attempts">0</b></div><div class="stat"><small>ПРОДАНО</small><b id="sold">0</b></div><div class="stat"><small>ЛУЧШАЯ РЕДКОСТЬ</small><b id="bestRarity">—</b></div><div class="stat"><small>В КОЛЛЕКЦИИ</small><b id="profileCount">0</b></div></div>
-<div class="panel"><div class="list-row"><span>Версия игры</span><b>1.4.0</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сбросить прогресс</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
+<div class="panel"><div class="list-row"><span>Версия игры</span><b>1.5.0</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сбросить прогресс</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
 <p class="note">Прогресс сохраняется на этом устройстве. Перенос между устройствами пока недоступен.</p>
 </section>
 </div>
@@ -329,17 +329,17 @@ function updateGenerateButton(){const cost=levels[state.level-1].cost;$('generat
 function unlockNextLevel(){const next=levels[state.unlockedLevel];if(!next){toast('Максимальный уровень уже открыт');return}if(state.coins<next.unlock){toast('Недостаточно монет для открытия');return}state.coins-=next.unlock;state.unlockedLevel=next.id;state.level=next.id;saveState();render();toast(`Открыт уровень ${next.id}!`)}
 
 let current=null;
-function generateNumber(free=false){
+function generateNumber(free=false,keepResultOpen=false){
  const selectedLevel=state.level,cost=free?0:levels[selectedLevel-1].cost;
  if(free&&state.freeOpenDate===dayKey()){toast('Бесплатное открытие уже использовано сегодня');return false}
  if(state.coins<cost){toast('Недостаточно монет для этой попытки');return false}
  if(free){state.level=1;state.freeOpenDate=dayKey()}else{state.coins-=cost}
  state.attempts++;current=makeNumber();state.level=selectedLevel;state.best=Math.max(state.best,tiers[current.rarity].rank);
- saveState();render();renderResult(current,true);openResultModal(current);
+ saveState();render();renderResult(current,true);openResultModal(current)
  if(free)toast('Бесплатное открытие первого уровня!');return true;
 }
 $('generate').onclick=()=>generateNumber();$('unlockLevel').onclick=unlockNextLevel;
-$('next').onclick=()=>{if(current)addCurrentToCollection();closeResultModal();generateNumber();};
+$('next').onclick=()=>{if(current)addCurrentToCollection();generateNumber(false,true);};
 $('save').onclick=()=>{
  if(!current)return;
  const added=addCurrentToCollection();$('save').disabled=true;
@@ -353,8 +353,7 @@ $('modalSell').onclick=sellCurrent;
 $('modalNext').onclick=()=>{
  if(!current)return;
  const wasAdded=addCurrentToCollection();
- closeResultModal();
- if(!generateNumber() && wasAdded)toast('Номер сохранён. Монет для новой попытки пока не хватает.');
+ if(!generateNumber(false,true) && wasAdded)toast('Номер сохранён. Монет для новой попытки пока не хватает.');
 };
 $('modalClose').onclick=closeResultModal;
 $('resultModal').addEventListener('click',e=>{if(e.target===$('resultModal'))closeResultModal()});
