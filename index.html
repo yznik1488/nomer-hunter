@@ -431,7 +431,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!
 const NH_API='https://nomer-hunter-api.supa1337-c7e.workers.dev';
 let referralLink='';
 function setReferralStatus(message){const el=$('refStatus');if(el)el.textContent=message}
+
 async function referralRequest(path){
+ const initData=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp.initData:'';
+ if(!initData)throw new Error('Открой игру через Telegram, чтобы подключить рефералку.');
+
+ let response;
+ try {
+  response=await fetch(NH_API+path,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({initData})
+  });
+ } catch(error) {
+  throw new Error('Ошибка сети при запросе '+path+': '+error.message);
+ }
+
+ let data={};
+ try{data=await response.json()}catch(e){}
+
+ if(!response.ok||!data.ok){
+  throw new Error('API '+path+' | HTTP '+response.status+' | '+(data.error||'unknown_error'));
+ }
+
+ return data;
+}
+
  const initData=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp.initData:'';
  if(!initData)throw new Error('Открой игру через Telegram, чтобы подключить рефералку.');
  const response=await fetch(NH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData})});
