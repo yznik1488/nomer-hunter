@@ -25,7 +25,8 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.result-actions .wide{grid-column:1/-1}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 12px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
 .showcase-panel{margin:18px 0 20px;padding:15px;border:1px solid #6b5734;background:radial-gradient(circle at 90% 0%,#8d68252c,transparent 48%),linear-gradient(145deg,#241f16,#111a26 75%);border-radius:20px;box-shadow:0 12px 30px #0004}.showcase-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.showcase-head b{font-size:15px;color:#ffe09a}.showcase-head span{font-size:9px;color:#b9a477;letter-spacing:.8px}.showcase-copy{font-size:10px;line-height:1.45;color:#9eacbc;margin:0 0 12px}.showcase-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}.showcase-slot{min-width:0;min-height:84px;padding:9px;border:1px dashed #665638;border-radius:13px;background:#0d141e88;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}.showcase-slot .mini-plate{width:100%;padding:8px 2px;background:linear-gradient(#fff,#e4e9ed);color:#101820;border:2px solid #b9c3cc;border-radius:5px;text-align:center;font:900 15px Arial;white-space:nowrap}.showcase-slot small{font-size:9px;color:#c5b17e}.showcase-empty{font-size:10px;color:#8798aa;text-align:center}.showcase-slot button{font-size:9px;padding:6px 9px;border-radius:8px}.number-card .showcase-add{border-color:#6b5734;background:#292316;color:#ffe09a}.collection-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.number-card{border:1px solid var(--stroke);background:linear-gradient(145deg,#172333,#101822);border-radius:16px;padding:11px;min-width:0;animation:cardIn .3s ease both}.number-card .mini-plate{background:linear-gradient(#fff,#e4e9ed);color:#101820;border:3px solid #aeb9c4;border-radius:6px;padding:9px 3px;text-align:center;font:900 17px Arial;white-space:nowrap;box-shadow:0 4px 10px #0004}.number-card .rarity{margin:9px auto 6px;display:table;font-size:8px;padding:5px 8px}.number-card .price{text-align:center;font-size:12px;font-weight:800}.number-card .card-buttons{display:flex;gap:6px;margin-top:9px}.number-card button{flex:1;padding:8px 4px;font-size:10px;border-radius:9px}.empty{grid-column:1/-1;text-align:center;border:1px dashed #35475b;border-radius:17px;padding:27px 15px;color:var(--muted);font-size:13px;line-height:1.6}
-@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}.reveal{animation:reveal .65s cubic-bezier(.2,.8,.2,1)}@keyframes reveal{0%{opacity:0;transform:translateY(15px) rotateX(18deg) scale(.88);filter:blur(5px)}65%{opacity:1;transform:translateY(-3px) rotateX(-2deg) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}.reveal{animation:reveal .42s cubic-bezier(.22,.7,.25,1)}@keyframes reveal{0%{transform:translateY(5px) scale(.985)}55%{transform:translateY(-1px) scale(1.006)}100%{transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.reveal,.number-card{animation:none!important;transition:none!important}}
 .legendary-glow{animation:glow 1.4s ease-in-out 2}@keyframes glow{0%,100%{box-shadow:0 12px 30px #0008,0 0 0 1px #fff8}50%{box-shadow:0 12px 35px #0008,0 0 28px #f2c86d99}}
 .subhead{font-size:12px;color:var(--muted);margin:0 0 15px;line-height:1.5}.list-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--stroke);font-size:13px}.list-row:last-child{border:0}
 .bottom-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#0b111beF;backdrop-filter:blur(18px);border-top:1px solid #263547;display:flex;justify-content:center}.nav-inner{width:min(100%,530px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{background:transparent;border:0;color:#8292a5;border-radius:12px;padding:8px 2px;font-size:10px;font-weight:750}.nav-btn strong{display:block;font-size:18px;margin-bottom:3px}.nav-btn.active{color:var(--gold);background:#f2c86d12}
@@ -250,7 +251,7 @@ function renderStats(){
  $('collectionTotal').textContent=state.collection.length;
  $('collectionValue').textContent=state.collection.reduce((s,n)=>s+(n.price??tiers[n.rarity].min),0).toLocaleString('ru-RU');
  $('attempts').textContent=state.attempts;$('sold').textContent=state.sold;$('playerRank').textContent=`${getPlayerRank()} · ${state.attempts} открытий`;
- $('sellAll').disabled=state.collection.length===0;$('sellAll').textContent=state.collection.length?`ПРОДАТЬ ВСЁ · ${state.collection.length}`:'ПРОДАТЬ ВСЁ';
+ const sellableCount=state.collection.filter(n=>!(state.showcase||[]).map(String).includes(String(n.id))).length;$('sellAll').disabled=sellableCount===0;$('sellAll').textContent=sellableCount?`ПРОДАТЬ ВСЁ · ${sellableCount}`:'ВСЁ НА ВИТРИНЕ';
  $('claimBonus').disabled=!!state.bonusClaimed;$('claimBonus').textContent=state.bonusClaimed?'БОНУС ПОЛУЧЕН':'ЗАБРАТЬ 5 000';$('bonusHint').textContent=state.bonusClaimed?'Бонус уже был начислен на этом устройстве.':'Нажми после подписки. Подписку демоверсия автоматически не проверяет.';$('bonusStatus').textContent=state.bonusClaimed?'Уже получен':'Можно получить';$('profileCount').textContent=state.collection.length;
  refreshDailySales();
  const today=dayKey(),dailyTaken=state.dailyClaimDate===today,taskTaken=state.dailyTaskClaimedDate===today,freeTaken=state.freeOpenDate===today;
@@ -262,13 +263,13 @@ function renderStats(){
  $('bestRarity').textContent=state.best?Object.values(tiers).find(t=>t.rank===state.best).label:'—';
  $('recentCount').textContent=state.collection.length+' сохранено';
 }
-function cardHTML(n,market=false){const featured=(state.showcase||[]).includes(n.id);return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} монет</div><div class="card-buttons">${market?`<button class="secondary red" data-sell="${n.id}">Продать</button><button class="secondary showcase-add" data-showcase-add="${n.id}">${featured?'В витрине':'В витрину'}</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
+function cardHTML(n,market=false){const featured=(state.showcase||[]).map(String).includes(String(n.id));return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} монет</div><div class="card-buttons">${market?`<button class="secondary red" data-sell="${n.id}" ${featured?'disabled title="Сначала убери с витрины"':''}>${featured?'На витрине':'Продать'}</button><button class="secondary showcase-add" data-showcase-add="${n.id}" ${featured?'disabled':''}>${featured?'Добавлен':'В витрину'}</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
 function renderShowcase(){
- const ids=(state.showcase||[]).filter(id=>state.collection.some(n=>n.id===id)).slice(0,5);state.showcase=ids;
+ const ids=(state.showcase||[]).map(String).filter(id=>state.collection.some(n=>String(n.id)===id)).slice(0,5);state.showcase=ids;
  $('showcaseCount').textContent=`${ids.length} / 5`;
  const slots=[];
  for(let i=0;i<5;i++){
-  const n=state.collection.find(x=>x.id===ids[i]);
+  const n=state.collection.find(x=>String(x.id)===ids[i]);
   if(n)slots.push(`<div class="showcase-slot"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small>${n.region}</small></div><small>${(n.price??0).toLocaleString('ru-RU')} монет</small><button class="secondary red" data-showcase-remove="${n.id}">УБРАТЬ</button></div>`);
   else slots.push('<div class="showcase-slot"><span class="showcase-empty">✧<br>Свободное место</span></div>');
  }
@@ -276,13 +277,15 @@ function renderShowcase(){
  document.querySelectorAll('[data-showcase-remove]').forEach(b=>b.onclick=()=>toggleShowcase(b.dataset.showcaseRemove));
 }
 function toggleShowcase(id){
- state.showcase=state.showcase||[];const index=state.showcase.indexOf(id);
- if(index>=0){state.showcase.splice(index,1);toast('Номер убран с витрины')}else{
+ id=String(id);state.showcase=(state.showcase||[]).map(String);
+ const index=state.showcase.indexOf(id);
+ if(index>=0){state.showcase.splice(index,1);toast('Номер убран с витрины — теперь его можно продать')}
+ else{
   if(state.showcase.length>=5){toast('В витрине уже 5 номеров. Убери один, чтобы добавить новый.');return}
-  if(!state.collection.some(n=>n.id===id)){toast('Сначала сохрани номер в коллекцию');return}
-  state.showcase.push(id);toast('Номер добавлен в витрину почёта')
+  if(!state.collection.some(n=>String(n.id)===id)){toast('Сначала сохрани номер в коллекцию');return}
+  state.showcase.push(id);toast('Номер сразу добавлен в витрину почёта')
  }
- saveState();render();
+ saveState();renderCollections();renderStats();
 }
 function renderCollections(){
  const grid=$('collectionGrid'),recent=$('recent');
@@ -293,7 +296,18 @@ function renderCollections(){
  document.querySelectorAll('[data-showcase-add]').forEach(b=>b.onclick=()=>toggleShowcase(b.dataset.showcaseAdd));
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{showPage('home');toast('Этот номер уже сохранён в коллекции')});
 }
-function sellAll(){if(!state.collection.length)return;const total=state.collection.reduce((sum,n)=>sum+(n.price??tiers[n.rarity].min),0);if(!confirm(`Продать все ${state.collection.length} номеров за ${total.toLocaleString('ru-RU')} монет?`))return;const items=state.collection.slice();for(const n of items){const price=n.price??tiers[n.rarity].min;state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});}state.collection=[];state.showcase=[];saveState();render();toast(`Все номера проданы за ${total.toLocaleString('ru-RU')} монет`)}
+function sellAll(){
+ const featured=new Set((state.showcase||[]).map(String));
+ const items=state.collection.filter(n=>!featured.has(String(n.id)));
+ if(!items.length){toast('Все номера коллекции находятся на витрине. Сними номер с витрины, чтобы продать его.');return}
+ const total=items.reduce((sum,n)=>sum+(n.price??tiers[n.rarity].min),0);
+ if(!confirm(`Продать ${items.length} номеров за ${total.toLocaleString('ru-RU')} монет? Номера на витрине останутся в коллекции.`))return;
+ const soldIds=new Set(items.map(n=>String(n.id)));
+ for(const n of items){const price=n.price??tiers[n.rarity].min;state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});}
+ state.collection=state.collection.filter(n=>!soldIds.has(String(n.id)));
+ state.showcase=(state.showcase||[]).filter(id=>!soldIds.has(String(id)));
+ saveState();render();toast(`Продано ${items.length} номеров за ${total.toLocaleString('ru-RU')} монет. Витрина сохранена.`)
+}
 function renderSales(){$('salesHistory').innerHTML=state.sales.length?state.sales.slice().reverse().slice(0,8).map(s=>`<div class="list-row"><span>${s.name} · ${s.date}</span><b style="color:var(--green)">+${s.price}</b></div>`).join(''):'<div class="empty">Пока сделок нет</div>'}
 function render(){renderStats();renderCollections();renderSales();renderLevels();updateGenerateButton()}
 
@@ -338,7 +352,8 @@ $('modalNext').onclick=()=>{
 $('modalClose').onclick=closeResultModal;
 $('resultModal').addEventListener('click',e=>{if(e.target===$('resultModal'))closeResultModal()});
 function sell(id){
- const i=state.collection.findIndex(n=>n.id===id);if(i<0)return;
+ if((state.showcase||[]).map(String).includes(String(id))){toast('Сначала убери номер с витрины, затем его можно будет продать');return}
+ const i=state.collection.findIndex(n=>String(n.id)===String(id));if(i<0)return;
  const n=state.collection[i],price=n.price??tiers[n.rarity].min;
  state.collection.splice(i,1);state.showcase=(state.showcase||[]).filter(id=>id!==n.id);state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});
  saveState();render();toast(`Продано за ${price} игровых монет`);
