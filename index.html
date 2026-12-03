@@ -144,7 +144,7 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <div class="eyebrow">Игрок NOMER HUNTER</div><h1 class="hero-title">Профиль</h1><p class="lead">Твоя статистика охотника.</p>
 <div class="profile-card"><div class="avatar">👤</div><div><b id="playerName">Охотник</b><div class="muted" id="playerRank" style="font-size:11px;margin-top:4px">Новичок · 0 открытий</div></div></div>
 <div class="stats"><div class="stat"><small>ПОПЫТОК</small><b id="attempts">0</b></div><div class="stat"><small>ПРОДАНО</small><b id="sold">0</b></div><div class="stat"><small>ЛУЧШАЯ РЕДКОСТЬ</small><b id="bestRarity">—</b></div><div class="stat"><small>В КОЛЛЕКЦИИ</small><b id="profileCount">0</b></div></div>
-<div class="panel"><div class="list-row"><span>Версия игры</span><b>1.5.1</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сбросить прогресс</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
+<div class="panel"><div class="list-row"><span>Версия игры</span><b>1.6.1</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сбросить прогресс</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
 <p class="note">Прогресс сохраняется на этом устройстве. Перенос между устройствами пока недоступен.</p>
 </section>
 </div>
@@ -226,7 +226,7 @@ function estimatePlatePrice(lettersText,digits,region,basePrice){
 
 
 let state=load();state.unlockedLevel=Math.max(1,Math.min(4,state.unlockedLevel||1));state.level=Math.max(1,Math.min(state.unlockedLevel,state.level||1));
-function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return Object.assign({dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[]},data)}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false,dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[]}}}
+function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return Object.assign({dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[],referralClaimedTotal:0},data)}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false,dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[],referralClaimedTotal:0}}}
 function dayKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
 function previousDayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)}
 function refreshDailySales(){if(state.dailySalesDate!==dayKey()){state.dailySalesDate=dayKey();state.dailySalesCount=0;state.dailyTaskClaimedDate=null;saveState()}}
@@ -406,7 +406,7 @@ $('share').onclick=async()=>{if(!current)return;const t=`Мне выпал но�
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $('toCollection').onclick=()=>showPage('collection');$('sellAll').onclick=sellAll;
-$('reset').onclick=()=>{if(confirm('Сбросить весь игровой прогресс?')){localStorage.removeItem('nh_v2_state');state=load();current=null;render();showPage('home');$('plate').innerHTML='<span>А</span><span>000</span><span>АА</span><span class="region">777</span>';$('rarity').textContent='ОБЫЧНЫЙ';$('rarity').className='rarity common';$('estimate').innerHTML='— <small>игровых монет</small>';$('resultCaption').textContent='Нажми кнопку, чтобы найти первый номер';$('save').disabled=true;$('share').disabled=true;$('next').disabled=true;toast('Игровой прогресс сброшен')}};
+$('reset').onclick=()=>{if(confirm('Сбросить весь игровой прогресс?')){const referralClaimedTotal=Number(state.referralClaimedTotal||0);localStorage.removeItem('nh_v2_state');state=load();state.referralClaimedTotal=referralClaimedTotal;saveState();current=null;render();showPage('home');$('plate').innerHTML='<span>А</span><span>000</span><span>АА</span><span class="region">777</span>';$('rarity').textContent='ОБЫЧНЫЙ';$('rarity').className='rarity common';$('estimate').innerHTML='— <small>игровых монет</small>';$('resultCaption').textContent='Нажми кнопку, чтобы найти первый номер';$('save').disabled=true;$('share').disabled=true;$('next').disabled=true;toast('Игровой прогресс сброшен')}};
 const openChannel=()=>window.open('https://t.me/NomerHunter','_blank','noopener,noreferrer');$('channelBtn').onclick=openChannel;$('bonusChannelBtn').onclick=openChannel;
 $('dailyClaim').onclick=()=>{
  const today=dayKey();if(state.dailyClaimDate===today){toast('Ежедневный бонус уже получен');return}
@@ -445,8 +445,21 @@ async function initReferralSystem(){
  try{
   setReferralStatus('Подключаем реферальную систему…');
   await referralRequest('/api/register');
-  const firstOpen=await referralRequest('/api/claim-first-open');
-  if(firstOpen.rewarded){state.coins+=Number(firstOpen.rewardEach||2000);saveState();render();toast('За приглашение начислено +2 000 игровых монет!')}
+  await referralRequest('/api/claim-first-open');
+  const claim=await referralRequest('/api/claim-referral-coins');
+  const claimedTotal=Number(claim.claimedTotal||0);
+  const previousTotal=Number(state.referralClaimedTotal||0);
+  const newReward=Math.max(0,claimedTotal-previousTotal);
+  if(newReward>0){
+   state.coins+=newReward;
+   state.referralClaimedTotal=claimedTotal;
+   saveState();
+   render();
+   toast(`Получено ${newReward.toLocaleString('ru-RU')} реферальных монет!`);
+  }else if(claimedTotal!==previousTotal){
+   state.referralClaimedTotal=claimedTotal;
+   saveState();
+  }
   const stats=await referralRequest('/api/referrals');
   referralLink=stats.referralLink||'';
   $('refInvited').textContent=Number(stats.invitedCount||0).toLocaleString('ru-RU');
