@@ -155,6 +155,12 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 </div></nav><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
+let toastTimer=null;
+function toast(message){
+ const el=$('toast');if(!el)return;
+ el.textContent=String(message);el.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);
+}
 const letters=['А','В','Е','К','М','Н','О','Р','С','Т','У','Х'];
 const regions=['77','97','99','177','197','199','777','799','12','16','50','150','750','178','198','23','36','52','66','72'];
 const tiers={common:{label:'Обычный',min:19,max:29,cls:'common',rank:1},uncommon:{label:'Необычный',min:80,max:200,cls:'uncommon',rank:2},rare:{label:'Редкий',min:220,max:900,cls:'rare',rank:3},epic:{label:'Эпический',min:600,max:4500,cls:'epic',rank:4},legendary:{label:'Легендарный',min:5000,max:100000,cls:'legendary',rank:5},jackpot:{label:'ДЖЕКПОТ',min:150000,max:300000,cls:'legendary',rank:6}};
@@ -263,18 +269,18 @@ function renderStats(){
  $('bestRarity').textContent=state.best?Object.values(tiers).find(t=>t.rank===state.best).label:'—';
  $('recentCount').textContent=state.collection.length+' сохранено';
 }
-function cardHTML(n,market=false){const featured=(state.showcase||[]).map(String).includes(String(n.id));return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} монет</div><div class="card-buttons">${market?`<button class="secondary red" data-sell="${n.id}" ${featured?'disabled title="Сначала убери с витрины"':''}>${featured?'На витрине':'Продать'}</button><button class="secondary showcase-add" data-showcase-add="${n.id}" ${featured?'disabled':''}>${featured?'Добавлен':'В витрину'}</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
+function cardHTML(n,market=false){const featured=(state.showcase||[]).map(String).includes(String(n.id));return `<article class="number-card"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small style="font-size:10px">${n.region}</small></div><div class="rarity ${tiers[n.rarity].cls}">${tiers[n.rarity].label}</div><div class="price">${(n.price??tiers[n.rarity].min).toLocaleString('ru-RU')} монет</div><div class="card-buttons">${market?`<button type="button" class="secondary red" data-sell="${n.id}" ${featured?'disabled title="Сначала убери с витрины"':''}>${featured?'На витрине':'Продать'}</button><button type="button" class="secondary showcase-add" data-showcase-add="${n.id}" ${featured?'disabled':''}>${featured?'Добавлен':'В витрину'}</button>`:`<button class="secondary" data-view="${n.id}">Открыть</button>`}</div></article>`}
 function renderShowcase(){
  const ids=(state.showcase||[]).map(String).filter(id=>state.collection.some(n=>String(n.id)===id)).slice(0,5);state.showcase=ids;
  $('showcaseCount').textContent=`${ids.length} / 5`;
  const slots=[];
  for(let i=0;i<5;i++){
   const n=state.collection.find(x=>String(x.id)===ids[i]);
-  if(n)slots.push(`<div class="showcase-slot"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small>${n.region}</small></div><small>${(n.price??0).toLocaleString('ru-RU')} монет</small><button class="secondary red" data-showcase-remove="${n.id}">УБРАТЬ</button></div>`);
+  if(n)slots.push(`<div class="showcase-slot"><div class="mini-plate">${n.letters[0]} ${n.digits} ${n.letters.slice(1)} <small>${n.region}</small></div><small>${(n.price??0).toLocaleString('ru-RU')} монет</small><button type="button" class="secondary red" data-showcase-remove="${n.id}">УБРАТЬ</button></div>`);
   else slots.push('<div class="showcase-slot"><span class="showcase-empty">✧<br>Свободное место</span></div>');
  }
  $('showcaseGrid').innerHTML=slots.join('');
- document.querySelectorAll('[data-showcase-remove]').forEach(b=>b.onclick=()=>toggleShowcase(b.dataset.showcaseRemove));
+ // Кнопки витрины обрабатываются делегированным обработчиком ниже.
 }
 function toggleShowcase(id){
  id=String(id);state.showcase=(state.showcase||[]).map(String);
@@ -285,16 +291,14 @@ function toggleShowcase(id){
   if(!state.collection.some(n=>String(n.id)===id)){toast('Сначала сохрани номер в коллекцию');return}
   state.showcase.push(id);toast('Номер сразу добавлен в витрину почёта')
  }
- saveState();renderCollections();renderStats();
+ saveState();render();
 }
 function renderCollections(){
  const grid=$('collectionGrid'),recent=$('recent');
  grid.innerHTML=state.collection.length?state.collection.slice().reverse().map(n=>cardHTML(n,true)).join(''):'<div class="empty">🚘<br><b>Коллекция пока пуста</b><br>Найди номер на главной и нажми «В коллекцию».</div>';
  recent.innerHTML=state.collection.length?state.collection.slice(-2).reverse().map(n=>cardHTML(n,false)).join(''):'<div class="empty">Первые находки появятся здесь после сохранения.</div>';
  renderShowcase();
- document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sell(b.dataset.sell));
- document.querySelectorAll('[data-showcase-add]').forEach(b=>b.onclick=()=>toggleShowcase(b.dataset.showcaseAdd));
- document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{showPage('home');toast('Этот номер уже сохранён в коллекции')});
+ // Обработчики кнопок назначены один раз через делегирование событий.
 }
 function sellAll(){
  const featured=new Set((state.showcase||[]).map(String));
@@ -358,6 +362,19 @@ function sell(id){
  state.collection.splice(i,1);state.showcase=(state.showcase||[]).filter(id=>id!==n.id);state.coins+=price;state.sold++;recordSales(1);state.sales.push({name:`${n.letters[0]} ${n.digits} ${n.letters.slice(1)} / ${n.region}`,price,date:new Date().toLocaleDateString('ru-RU')});
  saveState();render();toast(`Продано за ${price} игровых монет`);
 }
+// Делегирование событий: обработчики не теряются при перерисовке карточек.
+$('collectionGrid').addEventListener('click',e=>{
+ const add=e.target.closest('[data-showcase-add]');
+ if(add){e.preventDefault();e.stopPropagation();toggleShowcase(add.getAttribute('data-showcase-add'));return}
+ const sellBtn=e.target.closest('[data-sell]');
+ if(sellBtn){e.preventDefault();e.stopPropagation();sell(sellBtn.getAttribute('data-sell'));return}
+ const view=e.target.closest('[data-view]');
+ if(view){e.preventDefault();showPage('home');toast('Этот номер уже сохранён в коллекции')}
+});
+$('showcaseGrid').addEventListener('click',e=>{
+ const remove=e.target.closest('[data-showcase-remove]');
+ if(remove){e.preventDefault();e.stopPropagation();toggleShowcase(remove.getAttribute('data-showcase-remove'))}
+});
 $('share').onclick=async()=>{if(!current)return;const t=`Мне выпал номер ${current.letters[0]} ${current.digits} ${current.letters.slice(1)} / ${current.region} — ${tiers[current.rarity].label} в NOMER HUNTER!`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Результат скопирован')}}catch(e){}};
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
