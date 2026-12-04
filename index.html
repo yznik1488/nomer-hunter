@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#090e16"><title>NOMER HUNTER</title>
 <style>
 :root{--bg:#090e16;--surface:#111a26;--surface2:#172333;--stroke:#27374a;--text:#f4f7fb;--muted:#91a1b4;--gold:#f2c86d;--green:#62d6a2;--blue:#77baff;--purple:#c49aff}
-*{box-sizing:border-box}html{min-height:100%;width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;touch-action:pan-y}body{margin:0;background:#000;color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;width:100%;overflow-x:clip;overflow-y:visible;overscroll-behavior-y:auto;touch-action:pan-y}
+*{box-sizing:border-box}html{min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%}body{margin:0;background:#000;color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15s ease,filter .18s ease} button:not(:disabled){box-shadow:0 0 0 1px #f2c86d18,0 0 11px #f2c86d20} button:active:not(:disabled){box-shadow:0 0 15px #f2c86d55} .nav-btn{box-shadow:0 0 8px #f2c86d10!important}.app{width:100%;max-width:560px;margin:0 auto;padding:17px 15px calc(132px + env(safe-area-inset-bottom,0px))}.top{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 22px}.brand{font-weight:950;letter-spacing:1.6px;font-size:17px}.brand i{font-style:normal;color:var(--gold)}.profile-dot{width:37px;height:37px;border-radius:13px;background:linear-gradient(145deg,#2c4057,#172333);border:1px solid #40536a;display:grid;place-items:center}
-.app{touch-action:pan-y}.page{display:none;touch-action:pan-y}.page.active{display:block}
+.page{display:none}.page.active{display:block}
 .eyebrow{font-size:10px;font-weight:850;letter-spacing:1.7px;color:var(--gold);text-transform:uppercase}.hero-title{font-size:29px;letter-spacing:-1px;line-height:1.08;margin:8px 0}.muted{color:var(--muted)}.lead{font-size:13px;line-height:1.5;margin:8px 0 18px;color:var(--muted)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.stat{padding:13px 14px;border:1px solid var(--stroke);border-radius:16px;background:linear-gradient(145deg,#172333,#101822)}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:800;margin-bottom:6px}.stat b{font-size:20px}
 .panel{background:linear-gradient(155deg,#1a293a,#101823 75%);border:1px solid #30445a;border-radius:23px;padding:17px;box-shadow:0 20px 55px #0005;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff08,transparent 36%);pointer-events:none}
@@ -29,16 +29,16 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 @media(prefers-reduced-motion:reduce){.reveal,.number-card{animation:none!important;transition:none!important}}
 .legendary-glow{animation:glow 1.4s ease-in-out 2}@keyframes glow{0%,100%{box-shadow:0 12px 30px #0008,0 0 0 1px #fff8}50%{box-shadow:0 12px 35px #0008,0 0 28px #f2c86d99}}
 .subhead{font-size:12px;color:var(--muted);margin:0 0 15px;line-height:1.5}.list-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--stroke);font-size:13px}.list-row:last-child{border:0}
-.bottom-nav{position:fixed;z-index:50;bottom:0;left:0;right:0;padding:8px 10px calc(12px + env(safe-area-inset-bottom,0px));min-height:68px;background:#0b111bf2;backdrop-filter:blur(18px);border-top:1px solid #263547;display:flex;justify-content:center;touch-action:pan-y;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}.nav-inner{width:min(100%,530px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{min-width:0;min-height:48px;background:transparent;border:0;color:#8292a5;border-radius:12px;padding:7px 2px;font-size:10px;font-weight:750;line-height:1.15;white-space:nowrap}.nav-btn strong{display:block;font-size:18px;margin-bottom:3px}.nav-btn.active{color:var(--gold);background:#f2c86d12}
+.bottom-nav{position:fixed;z-index:50;bottom:0;left:0;right:0;padding:8px 10px calc(12px + env(safe-area-inset-bottom,0px));min-height:68px;background:#0b111bf2;backdrop-filter:blur(18px);border-top:1px solid #263547;display:flex;justify-content:center;transform:translateZ(0);padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}.nav-inner{width:min(100%,530px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{min-width:0;min-height:48px;background:transparent;border:0;color:#8292a5;border-radius:12px;padding:7px 2px;font-size:10px;font-weight:750;line-height:1.15;white-space:nowrap}.nav-btn strong{display:block;font-size:18px;margin-bottom:3px}.nav-btn.active{color:var(--gold);background:#f2c86d12}
 .toast{position:fixed;z-index:10;bottom:94px;left:50%;transform:translate(-50%,12px);background:#26384b;border:1px solid #455b72;color:white;padding:11px 15px;border-radius:12px;font-size:12px;opacity:0;transition:.22s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 .profile-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--stroke);border-radius:18px;background:var(--surface)}.avatar{width:49px;height:49px;border-radius:16px;background:linear-gradient(145deg,#f2d17b,#ad7b2c);display:grid;place-items:center;color:#1b1b1b;font-size:23px}
 .note{font-size:10px;line-height:1.5;color:#8292a5;text-align:center;margin:18px 8px}
 
 /* Popup результата */
-.result-modal{position:fixed;inset:0;touch-action:pan-y;z-index:60;display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(86px,calc(78px + env(safe-area-inset-bottom,0px)));background:#000c;backdrop-filter:blur(9px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.result-modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(86px,calc(78px + env(safe-area-inset-bottom,0px)));background:#000c;backdrop-filter:blur(9px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .result-modal.open{display:flex;animation:modalFade .16s ease}
 @keyframes modalFade{from{opacity:0}to{opacity:1}}
-.modal-card{width:min(100%,390px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:20px 17px 17px;border:1px solid #394b60;border-radius:24px;background:linear-gradient(155deg,#1b2a3c,#0d141e 78%);box-shadow:0 22px 80px #000b;position:relative;text-align:center}
+.modal-card{width:min(100%,390px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:20px 17px 17px;border:1px solid #394b60;border-radius:24px;background:linear-gradient(155deg,#1b2a3c,#0d141e 78%);box-shadow:0 22px 80px #000b;position:relative;text-align:center}
 .modal-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#aab8c8}
 .modal-close{position:absolute;right:13px;top:12px;width:32px;height:32px;border-radius:10px;border:1px solid #405168;background:#172333;color:#dce5ef;font-size:19px}
 .modal-plate-wrap{margin:23px 0 15px;padding:13px 8px;border-radius:18px;transition:box-shadow .3s}
@@ -74,13 +74,8 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 @media(max-width:380px){.bottom-nav{padding-left:5px;padding-right:5px}.nav-inner{gap:1px}.nav-btn{font-size:9px}.nav-btn strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.page.active,.result-modal.open{animation:none!important}}
 
-.referral-card{margin:0 0 14px;border-color:#6b5734;background:radial-gradient(circle at 95% 0%,#8d68252c,transparent 48%),linear-gradient(145deg,#241f16,#111a26 75%)}
-.referral-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.referral-stats>div{padding:11px;border:1px solid #665638;border-radius:12px;background:#0d141e88}
-.referral-stats small{display:block;color:#b9a477;font-size:9px;font-weight:850;letter-spacing:.7px;margin-bottom:5px}
-.referral-stats b{font-size:19px;color:#ffe09a}
-.referral-link{padding:11px;border:1px dashed #665638;border-radius:11px;color:#d9c99e;font-size:10px;line-height:1.45;overflow-wrap:anywhere;margin:10px 0}
-.referral-card button{width:100%}.referral-card button:disabled{opacity:.45}
+.referral-card{margin-top:14px;padding:16px;border:1px solid #6b5734;border-radius:19px;background:radial-gradient(circle at 90% 0%,#8d68252c,transparent 45%),linear-gradient(145deg,#241f16,#111a26 75%);box-shadow:0 12px 30px #0003}
+.referral-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.referral-head h2{font-size:16px;margin:6px 0 0}.referral-head>b{font-size:17px;color:#ffe09a;white-space:nowrap}.referral-card>p{font-size:11px;line-height:1.5;color:#aab8c8;margin:9px 0 13px}.referral-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.referral-stats>div{padding:11px;border:1px solid #4a412f;border-radius:12px;background:#0d141e88}.referral-stats small{display:block;color:#a99b7d;font-size:8px;letter-spacing:.7px;margin-bottom:5px}.referral-stats b{font-size:15px;color:#ffe09a}
 </style></head>
 <body>
 <div class="app">
@@ -118,17 +113,6 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 
 <section class="page" id="page-bonuses">
 <div class="eyebrow">Подарки для охотников</div><h1 class="hero-title">Бонусы</h1><p class="lead">Забирай доступные подарки и следи за новыми предложениями.</p>
-<div class="bonus-card referral-card">
- <div class="bonus-card-top"><b>Приглашай друзей</b><span class="bonus-reward">+2 000 🪙 каждому</span></div>
- <p>Поделись своей ссылкой. Когда новый игрок впервые откроет NOMER HUNTER по ней, вы оба получите по 2 000 игровых монет.</p>
- <div class="referral-stats">
-  <div><small>ПРИГЛАШЕНО</small><b id="refInvited">—</b></div>
-  <div><small>ЗАРАБОТАНО</small><b id="refEarned">— 🪙</b></div>
- </div>
- <div class="referral-link" id="refLink">Ссылка появится после запуска игры в Telegram</div>
- <button class="primary" id="copyRefLink" type="button" disabled>СКОПИРОВАТЬ ССЫЛКУ</button>
- <div class="bonus-status" id="refStatus">Открой игру через Telegram, чтобы загрузить реферальную ссылку.</div>
-</div>
 <div class="channel-promo"><div class="promo-top"><span class="promo-tag">БОНУС НОВИЧКА</span><span class="promo-gift">+5 000 🪙</span></div><b>Подпишись на наш Telegram-канал</b><p>Новости игры, обновления и бонусы для охотников.</p><div class="promo-actions"><button class="secondary" id="bonusChannelBtn">ОТКРЫТЬ TELEGRAM-КАНАЛ ↗</button><button class="primary" id="claimBonus">ЗАБРАТЬ 5 000</button></div><small id="bonusHint">Бонус можно получить один раз на этом устройстве после подписки. Проверка подписки пока не подключена.</small></div>
 <div class="panel"><div class="list-row"><span>Бонус за подписку</span><b>5 000 монет</b></div><div class="list-row"><span>Доступность</span><b id="bonusStatus">Можно получить</b></div></div>
 <div class="bonus-grid">
@@ -138,13 +122,21 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
  <div class="bonus-card"><div class="bonus-card-top"><b>Задание дня</b><span class="bonus-reward">+500 🪙</span></div><p>Продай 3 номера за день. Можно продавать по одному или сразу всю коллекцию.</p><div class="bonus-progress"><i id="taskBar" style="width:0%"></i></div><div class="bonus-status" id="taskStatus">Продано: 0 из 3</div><button class="secondary green" id="taskClaim" disabled>ЗАБРАТЬ НАГРАДУ</button></div>
  <div class="bonus-card"><div class="bonus-card-top"><b>Бесплатное открытие</b><span class="bonus-reward">1 раз в день</span></div><p>Одно бесплатное открытие на первом уровне, даже если на балансе ноль.</p><button class="secondary" id="freeOpen">ОТКРЫТЬ БЕСПЛАТНО</button><div class="bonus-status" id="freeOpenStatus">Доступно сегодня</div></div>
 </div>
+<div class="referral-card">
+ <div class="referral-head"><div><span class="promo-tag">ПРИГЛАШАЙ ДРУЗЕЙ</span><h2>Реферальная программа</h2></div><b>+2 000 🪙</b></div>
+ <p>Пригласи друга в NOMER HUNTER. Когда он впервые откроет номер, вы оба получите по 2 000 игровых монет.</p>
+ <div class="referral-stats"><div><small>ПРИГЛАШЕНО</small><b id="refInvited">—</b></div><div><small>ДОСТУПНО К ВЫВОДУ</small><b id="refEarned">—</b></div></div>
+ <button class="primary" id="refShare" style="width:100%">ПРИГЛАСИТЬ ДРУГА ↗</button>
+ <button class="secondary green" id="refClaim" style="width:100%;margin-top:8px" disabled>ЗАБРАТЬ НАГРАДУ</button>
+ <div class="bonus-status" id="refStatus">Открой игру через Telegram, чтобы подключить рефералку.</div>
+</div>
 </section>
 
 <section class="page" id="page-profile">
 <div class="eyebrow">Игрок NOMER HUNTER</div><h1 class="hero-title">Профиль</h1><p class="lead">Твоя статистика охотника.</p>
 <div class="profile-card"><div class="avatar">👤</div><div><b id="playerName">Охотник</b><div class="muted" id="playerRank" style="font-size:11px;margin-top:4px">Новичок · 0 открытий</div></div></div>
 <div class="stats"><div class="stat"><small>ПОПЫТОК</small><b id="attempts">0</b></div><div class="stat"><small>ПРОДАНО</small><b id="sold">0</b></div><div class="stat"><small>ЛУЧШАЯ РЕДКОСТЬ</small><b id="bestRarity">—</b></div><div class="stat"><small>В КОЛЛЕКЦИИ</small><b id="profileCount">0</b></div></div>
-<div class="panel"><div class="list-row"><span>Версия игры</span><b>1.6.1</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сбросить прогресс</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
+<div class="panel"><div class="list-row"><span>Версия игры</span><b>1.4.0</b></div><div class="list-row"><span>Сохранение</span><b>На этом устройстве</b></div><div class="list-row"><span>Сбросить прогресс</span><button class="secondary red" id="reset" style="padding:8px 10px">Сбросить</button></div></div>
 <p class="note">Прогресс сохраняется на этом устройстве. Перенос между устройствами пока недоступен.</p>
 </section>
 </div>
@@ -176,11 +168,6 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 </div></nav><div class="toast" id="toast"></div>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-/* Telegram Mini App: сообщаем о готовности и просим открыть приложение на всю доступную высоту. */
-const telegramApp=window.Telegram&&window.Telegram.WebApp;
-if(telegramApp){
- try{telegramApp.ready();telegramApp.expand();}catch(e){}
-}
 const $=id=>document.getElementById(id);
 let toastTimer=null;
 function toast(message){
@@ -226,13 +213,82 @@ function estimatePlatePrice(lettersText,digits,region,basePrice){
 
 
 let state=load();state.unlockedLevel=Math.max(1,Math.min(4,state.unlockedLevel||1));state.level=Math.max(1,Math.min(state.unlockedLevel,state.level||1));
-function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return Object.assign({dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[],referralClaimedTotal:0},data)}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false,dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[],referralClaimedTotal:0}}}
+function load(){try{let data=JSON.parse(localStorage.getItem('nh_v2_state'))||{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false};if(!localStorage.getItem('nh_v3_migrated')){data.coins=1000;localStorage.setItem('nh_v3_migrated','1')}return Object.assign({dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[],referralClaimedTotal:0,firstOpenChecked:false},data)}catch(e){return{coins:1000,collection:[],attempts:0,sold:0,sales:[],best:0,bonusClaimed:false,dailyClaimDate:null,dailyStreak:0,streakMilestones:[],freeOpenDate:null,dailySalesDate:null,dailySalesCount:0,dailyTaskClaimedDate:null,showcase:[],referralClaimedTotal:0,firstOpenChecked:false}}}
 function dayKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
 function previousDayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)}
 function refreshDailySales(){if(state.dailySalesDate!==dayKey()){state.dailySalesDate=dayKey();state.dailySalesCount=0;state.dailyTaskClaimedDate=null;saveState()}}
 function recordSales(count=1){refreshDailySales();state.dailySalesCount=(state.dailySalesCount||0)+count}
 
 function saveState(){localStorage.setItem('nh_v2_state',JSON.stringify(state))}
+
+// Реферальная система NOMER HUNTER: авторизация только через Telegram WebApp initData.
+const NH_API='https://nomer-hunter-api.supa1337-c7e.workers.dev';
+const NH_TG=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
+const NH_INIT_DATA=NH_TG?NH_TG.initData:'';
+let nhRegistered=false,nhReferralLink='',nhReferralEarned=0,nhReferralInvited=0,nhReferralBusy=false;
+if(NH_TG){try{NH_TG.ready();NH_TG.expand()}catch(e){}}
+async function nhApi(path){
+ if(!NH_INIT_DATA)throw new Error('Открой игру через Telegram-бота');
+ const response=await fetch(NH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:NH_INIT_DATA})});
+ let data={};try{data=await response.json()}catch(e){}
+ if(!response.ok||data.ok===false)throw new Error(data.error||'Ошибка соединения с сервером');
+ return data;
+}
+function renderReferral(){
+ const invited=$('refInvited'),earned=$('refEarned'),claim=$('refClaim'),status=$('refStatus'),share=$('refShare');
+ if(!invited||!earned||!claim||!status||!share)return;
+ invited.textContent=nhRegistered?String(nhReferralInvited):'—';
+ const available=Math.max(0,nhReferralEarned-(Number(state.referralClaimedTotal)||0));
+ earned.textContent=nhRegistered?available.toLocaleString('ru-RU')+' 🪙':'—';
+ claim.disabled=!nhRegistered||available<=0||nhReferralBusy;
+ claim.textContent=nhReferralBusy?'ОБРАБОТКА…':available>0?'ЗАБРАТЬ '+available.toLocaleString('ru-RU')+' 🪙':'НЕТ НАГРАД';
+ share.disabled=!nhRegistered||!nhReferralLink;
+ if(!NH_INIT_DATA)status.textContent='Открой игру через Telegram-бота, чтобы подключить рефералку.';
+ else if(!nhRegistered)status.textContent='Подключаем реферальную программу…';
+ else status.textContent='Скопируй ссылку и отправь её другу. Награда начислится после его первого открытия номера.';
+}
+async function refreshReferral(){
+ if(!NH_INIT_DATA){renderReferral();return}
+ try{
+  const data=await nhApi('/api/referrals');
+  nhRegistered=true;nhReferralInvited=Number(data.invitedCount)||0;nhReferralEarned=Number(data.earnedCoins)||0;nhReferralLink=data.referralLink||'';
+ }catch(e){if(!nhRegistered&&$('refStatus'))$('refStatus').textContent=e.message}
+ renderReferral();
+}
+async function registerReferralUser(){
+ if(!NH_INIT_DATA){renderReferral();return}
+ try{await nhApi('/api/register');nhRegistered=true;await refreshReferral()}
+ catch(e){if($('refStatus'))$('refStatus').textContent=e.message;renderReferral()}
+}
+async function claimFirstOpenReferral(){
+ if(!NH_INIT_DATA||!nhRegistered||state.firstOpenChecked)return;
+ try{
+  const data=await nhApi('/api/claim-first-open');
+  state.firstOpenChecked=true;
+  if(data.rewarded){const reward=Number(data.rewardEach)||2000;state.coins+=reward;saveState();render();toast('Реферальный бонус: +'+reward.toLocaleString('ru-RU')+' монет!')}
+  else saveState();
+  await refreshReferral();
+ }catch(e){/* При временной ошибке повторим запрос при следующем открытии. */}
+}
+async function claimReferralCoins(){
+ if(nhReferralBusy||!nhRegistered)return;
+ nhReferralBusy=true;renderReferral();
+ try{
+  const data=await nhApi('/api/claim-referral-coins');
+  const claimed=Number(data.claimedTotal)||0;
+  const previous=Number(state.referralClaimedTotal)||0;
+  const delta=Math.max(0,claimed-previous);
+  state.referralClaimedTotal=Math.max(previous,claimed);
+  if(delta>0){state.coins+=delta;saveState();render();toast('Получено '+delta.toLocaleString('ru-RU')+' реферальных монет!')}
+  await refreshReferral();
+ }catch(e){toast(e.message)}
+ finally{nhReferralBusy=false;renderReferral()}
+}
+$('refShare').onclick=async()=>{
+ if(!nhReferralLink){toast('Сначала открой игру через Telegram');return}
+ try{if(navigator.share)await navigator.share({title:'NOMER HUNTER',text:'Заходи в NOMER HUNTER! За первое открытие номера мы оба получим по 2 000 монет.',url:nhReferralLink});else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(nhReferralLink);toast('Реферальная ссылка скопирована!')}else{window.prompt('Скопируй свою реферальную ссылку:',nhReferralLink)}}catch(e){if(e&&e.name!=='AbortError')toast('Не удалось поделиться ссылкой')}
+};
+$('refClaim').onclick=claimReferralCoins;
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function makeNumber(){
  const digits=String(Math.floor(Math.random()*1000)).padStart(3,'0'), chars=[pick(letters),pick(letters),pick(letters)], region=pick(regions);
@@ -354,17 +410,18 @@ function updateGenerateButton(){const cost=levels[state.level-1].cost;$('generat
 function unlockNextLevel(){const next=levels[state.unlockedLevel];if(!next){toast('Максимальный уровень уже открыт');return}if(state.coins<next.unlock){toast('Недостаточно монет для открытия');return}state.coins-=next.unlock;state.unlockedLevel=next.id;state.level=next.id;saveState();render();toast(`Открыт уровень ${next.id}!`)}
 
 let current=null;
-function generateNumber(free=false,keepResultOpen=false){
+function generateNumber(free=false){
  const selectedLevel=state.level,cost=free?0:levels[selectedLevel-1].cost;
  if(free&&state.freeOpenDate===dayKey()){toast('Бесплатное открытие уже использовано сегодня');return false}
  if(state.coins<cost){toast('Недостаточно монет для этой попытки');return false}
  if(free){state.level=1;state.freeOpenDate=dayKey()}else{state.coins-=cost}
  state.attempts++;current=makeNumber();state.level=selectedLevel;state.best=Math.max(state.best,tiers[current.rarity].rank);
- saveState();render();renderResult(current,true);openResultModal(current)
+ saveState();render();renderResult(current,true);openResultModal(current);
+ claimFirstOpenReferral();
  if(free)toast('Бесплатное открытие первого уровня!');return true;
 }
 $('generate').onclick=()=>generateNumber();$('unlockLevel').onclick=unlockNextLevel;
-$('next').onclick=()=>{if(current)addCurrentToCollection();generateNumber(false,true);};
+$('next').onclick=()=>{if(current)addCurrentToCollection();closeResultModal();generateNumber();};
 $('save').onclick=()=>{
  if(!current)return;
  const added=addCurrentToCollection();$('save').disabled=true;
@@ -378,7 +435,8 @@ $('modalSell').onclick=sellCurrent;
 $('modalNext').onclick=()=>{
  if(!current)return;
  const wasAdded=addCurrentToCollection();
- if(!generateNumber(false,true) && wasAdded)toast('Номер сохранён. Монет для новой попытки пока не хватает.');
+ closeResultModal();
+ if(!generateNumber() && wasAdded)toast('Номер сохранён. Монет для новой попытки пока не хватает.');
 };
 $('modalClose').onclick=closeResultModal;
 $('resultModal').addEventListener('click',e=>{if(e.target===$('resultModal'))closeResultModal()});
@@ -406,7 +464,7 @@ $('share').onclick=async()=>{if(!current)return;const t=`Мне выпал но�
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $('toCollection').onclick=()=>showPage('collection');$('sellAll').onclick=sellAll;
-$('reset').onclick=()=>{if(confirm('Сбросить весь игровой прогресс?')){const referralClaimedTotal=Number(state.referralClaimedTotal||0);localStorage.removeItem('nh_v2_state');state=load();state.referralClaimedTotal=referralClaimedTotal;saveState();current=null;render();showPage('home');$('plate').innerHTML='<span>А</span><span>000</span><span>АА</span><span class="region">777</span>';$('rarity').textContent='ОБЫЧНЫЙ';$('rarity').className='rarity common';$('estimate').innerHTML='— <small>игровых монет</small>';$('resultCaption').textContent='Нажми кнопку, чтобы найти первый номер';$('save').disabled=true;$('share').disabled=true;$('next').disabled=true;toast('Игровой прогресс сброшен')}};
+$('reset').onclick=()=>{if(confirm('Сбросить весь игровой прогресс?')){localStorage.removeItem('nh_v2_state');state=load();current=null;render();showPage('home');$('plate').innerHTML='<span>А</span><span>000</span><span>АА</span><span class="region">777</span>';$('rarity').textContent='ОБЫЧНЫЙ';$('rarity').className='rarity common';$('estimate').innerHTML='— <small>игровых монет</small>';$('resultCaption').textContent='Нажми кнопку, чтобы найти первый номер';$('save').disabled=true;$('share').disabled=true;$('next').disabled=true;toast('Игровой прогресс сброшен')}};
 const openChannel=()=>window.open('https://t.me/NomerHunter','_blank','noopener,noreferrer');$('channelBtn').onclick=openChannel;$('bonusChannelBtn').onclick=openChannel;
 $('dailyClaim').onclick=()=>{
  const today=dayKey();if(state.dailyClaimDate===today){toast('Ежедневный бонус уже получен');return}
@@ -427,83 +485,7 @@ let audioCtx=null,lastUiSound=0;
 function playUiSound(){try{const now=Date.now();if(now-lastUiSound<90)return;lastUiSound=now;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==='suspended')audioCtx.resume();const t=audioCtx.currentTime;[587.33,783.99].forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=t+i*.085;o.type='sine';o.frequency.setValueAtTime(freq,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.006,at+.035);g.gain.exponentialRampToValueAtTime(.0001,at+.24);o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.25)})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)playUiSound()},true);
 
-// Реферальная система NOMER HUNTER (Cloudflare Worker).
-const NH_API='https://nomer-hunter-api.supa1337-c7e.workers.dev';
-let referralLink='';
-function setReferralStatus(message){const el=$('refStatus');if(el)el.textContent=message}
-
-async function referralRequest(path){
- const initData=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp.initData:'';
- if(!initData)throw new Error('Открой игру через Telegram, чтобы подключить рефералку.');
-
- let response;
- try {
-  response=await fetch(NH_API+path,{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({initData})
-  });
- } catch(error) {
-  throw new Error('Ошибка сети при запросе '+path+': '+error.message);
- }
-
- let data={};
- try{data=await response.json()}catch(e){}
-
- if(!response.ok||!data.ok){
-  throw new Error('API '+path+' | HTTP '+response.status+' | '+(data.error||'unknown_error'));
- }
-
- return data;
-}
-
- const initData=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp.initData:'';
- if(!initData)throw new Error('Открой игру через Telegram, чтобы подключить рефералку.');
- const response=await fetch(NH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData})});
- let data={};try{data=await response.json()}catch(e){}
- if(!response.ok||!data.ok)throw new Error(data.error==='auth_expired'?'Данные Telegram устарели. Закрой и заново открой игру.':'Не удалось связаться с сервером. Попробуй ещё раз.');
- return data;
-}
-async function initReferralSystem(){
- const tg=window.Telegram&&window.Telegram.WebApp;
- if(!tg||!tg.initData){setReferralStatus('Реферальная система работает при запуске игры внутри Telegram.');return}
- try{
-  setReferralStatus('Подключаем реферальную систему…');
-  await referralRequest('/api/register');
-  await referralRequest('/api/claim-first-open');
-  const claim=await referralRequest('/api/claim-referral-coins');
-  const claimedTotal=Number(claim.claimedTotal||0);
-  const previousTotal=Number(state.referralClaimedTotal||0);
-  const newReward=Math.max(0,claimedTotal-previousTotal);
-  if(newReward>0){
-   state.coins+=newReward;
-   state.referralClaimedTotal=claimedTotal;
-   saveState();
-   render();
-   toast(`Получено ${newReward.toLocaleString('ru-RU')} реферальных монет!`);
-  }else if(claimedTotal!==previousTotal){
-   state.referralClaimedTotal=claimedTotal;
-   saveState();
-  }
-  const stats=await referralRequest('/api/referrals');
-  referralLink=stats.referralLink||'';
-  $('refInvited').textContent=Number(stats.invitedCount||0).toLocaleString('ru-RU');
-  $('refEarned').textContent=Number(stats.earnedCoins||0).toLocaleString('ru-RU')+' 🪙';
-  $('refLink').textContent=referralLink||'Ссылка пока недоступна';
-  $('copyRefLink').disabled=!referralLink;
-  setReferralStatus('Ссылка готова. Награды за приглашения учитываются сервером.');
- }catch(error){setReferralStatus(error.message||'Ошибка подключения. Попробуй открыть игру заново.');}
-}
-$('copyRefLink').onclick=async()=>{
- if(!referralLink)return;
- try{
-  if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(referralLink);
-  else if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.switchInlineQuery){window.Telegram.WebApp.switchInlineQuery(referralLink,[]);return}
-  else throw new Error('Не удалось скопировать ссылку');
-  toast('Реферальная ссылка скопирована!');
- }catch(e){toast('Не удалось скопировать. Нажми и удерживай ссылку.');}
-};
-
 render();
-initReferralSystem();
+renderReferral();
+registerReferralUser();
 </script></body></html>
