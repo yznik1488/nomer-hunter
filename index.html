@@ -339,7 +339,7 @@ function generateNumber(free=false){
  if(free)toast('Бесплатное открытие первого уровня!');return true;
 }
 $('generate').onclick=()=>generateNumber();$('unlockLevel').onclick=unlockNextLevel;
-$('next').onclick=()=>{if(current)addCurrentToCollection();closeResultModal();generateNumber();};
+$('next').onclick=()=>{if(current)addCurrentToCollection();generateNumber();};
 $('save').onclick=()=>{
  if(!current)return;
  const added=addCurrentToCollection();$('save').disabled=true;
@@ -353,7 +353,8 @@ $('modalSell').onclick=sellCurrent;
 $('modalNext').onclick=()=>{
  if(!current)return;
  const wasAdded=addCurrentToCollection();
- closeResultModal();
+ // Не закрываем окно результата перед генерацией: новый номер заменит старый
+ // прямо в открытом окне, без мигания главного экрана.
  if(!generateNumber() && wasAdded)toast('Номер сохранён. Монет для новой попытки пока не хватает.');
 };
 $('modalClose').onclick=closeResultModal;
