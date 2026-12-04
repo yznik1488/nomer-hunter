@@ -88,14 +88,6 @@ html.nh-loading body{visibility:hidden}
 <div class="eyebrow">Твоя охота начинается</div><h1 class="hero-title">Поймай номер,<br>который запомнят.</h1>
 <p class="lead">Открывай комбинации, собирай редкие номера и пополняй свою коллекцию.</p>
 <div class="home-channel"><div><span class="home-channel-kicker">НОВОСТИ И ОБНОВЛЕНИЯ</span><b>Наш Telegram-канал</b></div><button class="secondary" id="channelBtn">ОТКРЫТЬ ↗</button></div>
-<div class="referral-card">
- <div class="referral-head"><div><span class="promo-tag">ПРИГЛАШАЙ ДРУЗЕЙ</span><h2>Реферальная программа</h2></div><b>+2 000 🪙</b></div>
- <p>Пригласи друга в NOMER HUNTER. Когда он впервые откроет номер, вы оба получите по 2 000 игровых монет.</p>
- <div class="referral-stats"><div><small>ПРИГЛАШЕНО</small><b id="refInvited">—</b></div><div><small>ДОСТУПНО К ВЫВОДУ</small><b id="refEarned">—</b></div></div>
- <button class="primary" id="refShare" style="width:100%">ПРИГЛАСИТЬ ДРУГА ↗</button>
- <button class="secondary green" id="refClaim" style="width:100%;margin-top:8px" disabled>ЗАБРАТЬ НАГРАДУ</button>
- <div class="bonus-status" id="refStatus">Открой игру через Telegram, чтобы подключить рефералку.</div>
-</div>
 <div class="stats"><div class="stat"><small>ИГРОВЫЕ МОНЕТЫ</small><b id="coins">1000</b></div><div class="stat"><small>НОМЕРОВ НАЙДЕНО</small><b id="count">0</b></div></div>
 <div class="level-box"><div class="level-top"><b>Уровень открытия</b><span id="levelStatus">Ур. 1 · доступен</span></div><div class="level-grid" id="levelGrid"></div><div class="level-info" id="levelInfo"></div><button class="secondary" id="unlockLevel" style="width:100%;margin-top:10px">ОТКРЫТЬ СЛЕДУЮЩИЙ УРОВЕНЬ</button></div>
 <div class="panel">
@@ -126,6 +118,14 @@ html.nh-loading body{visibility:hidden}
 <div class="eyebrow">Подарки для охотников</div><h1 class="hero-title">Бонусы</h1><p class="lead">Забирай доступные подарки и следи за новыми предложениями.</p>
 <div class="channel-promo"><div class="promo-top"><span class="promo-tag">БОНУС НОВИЧКА</span><span class="promo-gift">+5 000 🪙</span></div><b>Подпишись на наш Telegram-канал</b><p>Новости игры, обновления и бонусы для охотников.</p><div class="promo-actions"><button class="secondary" id="bonusChannelBtn">ОТКРЫТЬ TELEGRAM-КАНАЛ ↗</button><button class="primary" id="claimBonus">ЗАБРАТЬ 5 000</button></div><small id="bonusHint">Бонус можно получить один раз на этом устройстве после подписки. Проверка подписки пока не подключена.</small></div>
 <div class="panel"><div class="list-row"><span>Бонус за подписку</span><b>5 000 монет</b></div><div class="list-row"><span>Доступность</span><b id="bonusStatus">Можно получить</b></div></div>
+<div class="bonus-card referral-card">
+ <div class="bonus-card-top"><b>Реферальная программа</b><span class="bonus-reward">+2 000 🪙 каждому</span></div>
+ <p>Пригласи друга в NOMER HUNTER. Когда он впервые откроет номер, вы оба получите по 2 000 игровых монет.</p>
+ <div class="referral-stats"><div><small>ПРИГЛАШЕНО</small><b id="refInvited">—</b></div><div><small>ДОСТУПНО К ВЫВОДУ</small><b id="refEarned">—</b></div></div>
+ <button class="primary" id="refShare" style="width:100%">ПРИГЛАСИТЬ ДРУГА ↗</button>
+ <button class="secondary green" id="refClaim" style="width:100%;margin-top:8px" disabled>ЗАБРАТЬ НАГРАДУ</button>
+ <div class="bonus-status" id="refStatus">Открой игру через Telegram, чтобы подключить рефералку.</div>
+</div>
 <div class="bonus-grid">
  <div class="bonus-card"><div class="bonus-card-top"><b>Ежедневный подарок</b><span class="bonus-reward">+2 000 🪙</span></div><p>Забирай монеты каждый новый день. Заходи регулярно, чтобы накапливать серию.</p><button class="primary" id="dailyClaim">ЗАБРАТЬ +2 000</button><div class="bonus-status" id="dailyStatus">Доступен сегодня</div></div>
  <div class="bonus-card"><div class="bonus-card-top"><b>Бонус возвращения</b><span class="bonus-reward">+1 000 🪙</span></div><p>Если баланс меньше 500 монет, получишь дополнительную помощь вместе с ежедневным подарком.</p><div class="bonus-status" id="comebackStatus">Проверяется при получении ежедневного бонуса</div></div>
@@ -236,7 +236,12 @@ async function nhApi(path){
  try{
   const response=await fetch(NH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:NH_INIT_DATA}),signal:controller.signal});
   let data={};try{data=await response.json()}catch(e){}
-  if(!response.ok||data.ok===false)throw new Error(data.error||('Ошибка API: HTTP '+response.status));
+  if(!response.ok||data.ok===false){
+   const code=data.error||('HTTP '+response.status);
+   if(code==='auth_failed')throw new Error('Telegram не подтвердил авторизацию. Проверь BOT_TOKEN в Cloudflare: это должен быть токен именно бота @NomerHunterGameBot. Не отправляй токен в чат.');
+   if(code==='auth_expired')throw new Error('Данные Telegram устарели. Полностью закрой игру и открой её заново через бота.');
+   throw new Error('Ошибка API: '+code);
+  }
   return data;
  }catch(e){
   if(e&&e.name==='AbortError')throw new Error('Сервер не ответил за 12 секунд. Проверь подключение Worker API.');
