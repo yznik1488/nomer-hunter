@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="nh-loading">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090e16"><title>NOMER HUNTER</title>
@@ -73,6 +73,9 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 .bonus-grid{display:grid;gap:11px;margin-top:14px}.bonus-card{padding:15px;border:1px solid #30445a;border-radius:17px;background:linear-gradient(145deg,#172536,#101822);box-shadow:0 10px 24px #0003}.bonus-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.bonus-card b{font-size:14px}.bonus-card p{font-size:11px;line-height:1.45;color:var(--muted);margin:5px 0 12px}.bonus-card .secondary,.bonus-card .primary{padding:11px 12px;font-size:10px}.bonus-card .bonus-status{font-size:9px;color:#91a1b4;font-weight:800;letter-spacing:.6px}.bonus-card .bonus-reward{font-size:16px;color:#ffe09a;font-weight:950;white-space:nowrap}.bonus-card .bonus-progress{height:6px;border-radius:9px;background:#0b111b;overflow:hidden;margin:10px 0 5px}.bonus-card .bonus-progress i{display:block;height:100%;background:linear-gradient(90deg,#d9a83e,#ffe39a);border-radius:9px}.home-channel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:11px 13px;border:1px solid #34485e;border-radius:14px;background:linear-gradient(110deg,#172536,#111a25)}.home-channel>div{display:flex;flex-direction:column;gap:3px}.home-channel-kicker{font-size:8px;letter-spacing:1px;color:#91a1b4;font-weight:850}.home-channel b{font-size:12px}.home-channel button{padding:9px 12px;font-size:9px;white-space:nowrap}.nav-btn{font-size:9px}.nav-btn strong{font-size:16px}
 @media(max-width:380px){.bottom-nav{padding-left:5px;padding-right:5px}.nav-inner{gap:1px}.nav-btn{font-size:9px}.nav-btn strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.page.active,.result-modal.open{animation:none!important}}
+/* Без мигания при первом отображении и без резких анимаций интерфейса */
+html.nh-loading body{visibility:hidden}
+.page.active,.number-card,.reveal,.legendary-glow,.result-modal.open{animation:none!important}
 
 .referral-card{margin-top:14px;padding:16px;border:1px solid #6b5734;border-radius:19px;background:radial-gradient(circle at 90% 0%,#8d68252c,transparent 45%),linear-gradient(145deg,#241f16,#111a26 75%);box-shadow:0 12px 30px #0003}
 .referral-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.referral-head h2{font-size:16px;margin:6px 0 0}.referral-head>b{font-size:17px;color:#ffe09a;white-space:nowrap}.referral-card>p{font-size:11px;line-height:1.5;color:#aab8c8;margin:9px 0 13px}.referral-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.referral-stats>div{padding:11px;border:1px solid #4a412f;border-radius:12px;background:#0d141e88}.referral-stats small{display:block;color:#a99b7d;font-size:8px;letter-spacing:.7px;margin-bottom:5px}.referral-stats b{font-size:15px;color:#ffe09a}
@@ -85,6 +88,14 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
 <div class="eyebrow">Твоя охота начинается</div><h1 class="hero-title">Поймай номер,<br>который запомнят.</h1>
 <p class="lead">Открывай комбинации, собирай редкие номера и пополняй свою коллекцию.</p>
 <div class="home-channel"><div><span class="home-channel-kicker">НОВОСТИ И ОБНОВЛЕНИЯ</span><b>Наш Telegram-канал</b></div><button class="secondary" id="channelBtn">ОТКРЫТЬ ↗</button></div>
+<div class="referral-card">
+ <div class="referral-head"><div><span class="promo-tag">ПРИГЛАШАЙ ДРУЗЕЙ</span><h2>Реферальная программа</h2></div><b>+2 000 🪙</b></div>
+ <p>Пригласи друга в NOMER HUNTER. Когда он впервые откроет номер, вы оба получите по 2 000 игровых монет.</p>
+ <div class="referral-stats"><div><small>ПРИГЛАШЕНО</small><b id="refInvited">—</b></div><div><small>ДОСТУПНО К ВЫВОДУ</small><b id="refEarned">—</b></div></div>
+ <button class="primary" id="refShare" style="width:100%">ПРИГЛАСИТЬ ДРУГА ↗</button>
+ <button class="secondary green" id="refClaim" style="width:100%;margin-top:8px" disabled>ЗАБРАТЬ НАГРАДУ</button>
+ <div class="bonus-status" id="refStatus">Открой игру через Telegram, чтобы подключить рефералку.</div>
+</div>
 <div class="stats"><div class="stat"><small>ИГРОВЫЕ МОНЕТЫ</small><b id="coins">1000</b></div><div class="stat"><small>НОМЕРОВ НАЙДЕНО</small><b id="count">0</b></div></div>
 <div class="level-box"><div class="level-top"><b>Уровень открытия</b><span id="levelStatus">Ур. 1 · доступен</span></div><div class="level-grid" id="levelGrid"></div><div class="level-info" id="levelInfo"></div><button class="secondary" id="unlockLevel" style="width:100%;margin-top:10px">ОТКРЫТЬ СЛЕДУЮЩИЙ УРОВЕНЬ</button></div>
 <div class="panel">
@@ -121,14 +132,6 @@ button{font:inherit;cursor:pointer;transition:box-shadow .18s ease,transform .15
  <div class="bonus-card"><div class="bonus-card-top"><b>Серия входов</b><span class="bonus-reward">до +5 000 🪙</span></div><p>3 дня подряд — +1 000 монет. 7 дней подряд — ещё +5 000 монет.</p><div class="bonus-progress"><i id="streakBar" style="width:0%"></i></div><div class="bonus-status" id="streakStatus">Серия: 0 дней</div></div>
  <div class="bonus-card"><div class="bonus-card-top"><b>Задание дня</b><span class="bonus-reward">+500 🪙</span></div><p>Продай 3 номера за день. Можно продавать по одному или сразу всю коллекцию.</p><div class="bonus-progress"><i id="taskBar" style="width:0%"></i></div><div class="bonus-status" id="taskStatus">Продано: 0 из 3</div><button class="secondary green" id="taskClaim" disabled>ЗАБРАТЬ НАГРАДУ</button></div>
  <div class="bonus-card"><div class="bonus-card-top"><b>Бесплатное открытие</b><span class="bonus-reward">1 раз в день</span></div><p>Одно бесплатное открытие на первом уровне, даже если на балансе ноль.</p><button class="secondary" id="freeOpen">ОТКРЫТЬ БЕСПЛАТНО</button><div class="bonus-status" id="freeOpenStatus">Доступно сегодня</div></div>
-</div>
-<div class="referral-card">
- <div class="referral-head"><div><span class="promo-tag">ПРИГЛАШАЙ ДРУЗЕЙ</span><h2>Реферальная программа</h2></div><b>+2 000 🪙</b></div>
- <p>Пригласи друга в NOMER HUNTER. Когда он впервые откроет номер, вы оба получите по 2 000 игровых монет.</p>
- <div class="referral-stats"><div><small>ПРИГЛАШЕНО</small><b id="refInvited">—</b></div><div><small>ДОСТУПНО К ВЫВОДУ</small><b id="refEarned">—</b></div></div>
- <button class="primary" id="refShare" style="width:100%">ПРИГЛАСИТЬ ДРУГА ↗</button>
- <button class="secondary green" id="refClaim" style="width:100%;margin-top:8px" disabled>ЗАБРАТЬ НАГРАДУ</button>
- <div class="bonus-status" id="refStatus">Открой игру через Telegram, чтобы подключить рефералку.</div>
 </div>
 </section>
 
@@ -220,30 +223,38 @@ function refreshDailySales(){if(state.dailySalesDate!==dayKey()){state.dailySale
 function recordSales(count=1){refreshDailySales();state.dailySalesCount=(state.dailySalesCount||0)+count}
 
 function saveState(){localStorage.setItem('nh_v2_state',JSON.stringify(state))}
-
-// Реферальная система NOMER HUNTER: авторизация только через Telegram WebApp initData.
+// Реферальная система NOMER HUNTER: авторизация по Telegram WebApp initData.
 const NH_API='https://nomer-hunter-api.supa1337-c7e.workers.dev';
 const NH_TG=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 const NH_INIT_DATA=NH_TG?NH_TG.initData:'';
-let nhRegistered=false,nhReferralLink='',nhReferralEarned=0,nhReferralInvited=0,nhReferralBusy=false;
+let nhRegistered=false,nhReferralLink='',nhReferralEarned=0,nhReferralInvited=0,nhReferralBusy=false,nhReferralError='',nhFirstOpenPending=false;
 if(NH_TG){try{NH_TG.ready();NH_TG.expand()}catch(e){}}
 async function nhApi(path){
  if(!NH_INIT_DATA)throw new Error('Открой игру через Telegram-бота');
- const response=await fetch(NH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:NH_INIT_DATA})});
- let data={};try{data=await response.json()}catch(e){}
- if(!response.ok||data.ok===false)throw new Error(data.error||'Ошибка соединения с сервером');
- return data;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(NH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:NH_INIT_DATA}),signal:controller.signal});
+  let data={};try{data=await response.json()}catch(e){}
+  if(!response.ok||data.ok===false)throw new Error(data.error||('Ошибка API: HTTP '+response.status));
+  return data;
+ }catch(e){
+  if(e&&e.name==='AbortError')throw new Error('Сервер не ответил за 12 секунд. Проверь подключение Worker API.');
+  if(e instanceof TypeError)throw new Error('Не удалось связаться с Worker API. Проверь адрес и CORS.');
+  throw e;
+ }finally{clearTimeout(timeout)}
 }
 function renderReferral(){
  const invited=$('refInvited'),earned=$('refEarned'),claim=$('refClaim'),status=$('refStatus'),share=$('refShare');
  if(!invited||!earned||!claim||!status||!share)return;
  invited.textContent=nhRegistered?String(nhReferralInvited):'—';
- const available=Math.max(0,nhReferralEarned-(Number(state.referralClaimedTotal)||0));
+ const available=Math.max(0,nhReferralEarned);
  earned.textContent=nhRegistered?available.toLocaleString('ru-RU')+' 🪙':'—';
  claim.disabled=!nhRegistered||available<=0||nhReferralBusy;
  claim.textContent=nhReferralBusy?'ОБРАБОТКА…':available>0?'ЗАБРАТЬ '+available.toLocaleString('ru-RU')+' 🪙':'НЕТ НАГРАД';
  share.disabled=!nhRegistered||!nhReferralLink;
  if(!NH_INIT_DATA)status.textContent='Открой игру через Telegram-бота, чтобы подключить рефералку.';
+ else if(nhReferralError)status.textContent='Ошибка подключения: '+nhReferralError;
  else if(!nhRegistered)status.textContent='Подключаем реферальную программу…';
  else status.textContent='Скопируй ссылку и отправь её другу. Награда начислится после его первого открытия номера.';
 }
@@ -251,24 +262,28 @@ async function refreshReferral(){
  if(!NH_INIT_DATA){renderReferral();return}
  try{
   const data=await nhApi('/api/referrals');
-  nhRegistered=true;nhReferralInvited=Number(data.invitedCount)||0;nhReferralEarned=Number(data.earnedCoins)||0;nhReferralLink=data.referralLink||'';
- }catch(e){if(!nhRegistered&&$('refStatus'))$('refStatus').textContent=e.message}
+  nhRegistered=true;nhReferralError='';nhReferralInvited=Number(data.invitedCount)||0;nhReferralEarned=Number(data.earnedCoins)||0;nhReferralLink=data.referralLink||'';
+ }catch(e){nhReferralError=e.message}
  renderReferral();
 }
 async function registerReferralUser(){
  if(!NH_INIT_DATA){renderReferral();return}
- try{await nhApi('/api/register');nhRegistered=true;await refreshReferral()}
- catch(e){if($('refStatus'))$('refStatus').textContent=e.message;renderReferral()}
+ try{
+  await nhApi('/api/register');nhRegistered=true;nhReferralError='';
+  await refreshReferral();
+  // Если игрок открыл номер, пока регистрация выполнялась, не теряем первый запуск.
+  if(nhFirstOpenPending&&!state.firstOpenChecked)await claimFirstOpenReferral();
+ }catch(e){nhRegistered=false;nhReferralError=e.message;renderReferral()}
 }
 async function claimFirstOpenReferral(){
- if(!NH_INIT_DATA||!nhRegistered||state.firstOpenChecked)return;
+ if(!NH_INIT_DATA||!nhRegistered||state.firstOpenChecked||!nhFirstOpenPending)return;
  try{
   const data=await nhApi('/api/claim-first-open');
-  state.firstOpenChecked=true;
+  state.firstOpenChecked=true;nhFirstOpenPending=false;
   if(data.rewarded){const reward=Number(data.rewardEach)||2000;state.coins+=reward;saveState();render();toast('Реферальный бонус: +'+reward.toLocaleString('ru-RU')+' монет!')}
   else saveState();
   await refreshReferral();
- }catch(e){/* При временной ошибке повторим запрос при следующем открытии. */}
+ }catch(e){nhReferralError=e.message;renderReferral()}
 }
 async function claimReferralCoins(){
  if(nhReferralBusy||!nhRegistered)return;
@@ -281,11 +296,11 @@ async function claimReferralCoins(){
   state.referralClaimedTotal=Math.max(previous,claimed);
   if(delta>0){state.coins+=delta;saveState();render();toast('Получено '+delta.toLocaleString('ru-RU')+' реферальных монет!')}
   await refreshReferral();
- }catch(e){toast(e.message)}
+ }catch(e){nhReferralError=e.message;toast(e.message)}
  finally{nhReferralBusy=false;renderReferral()}
 }
 $('refShare').onclick=async()=>{
- if(!nhReferralLink){toast('Сначала открой игру через Telegram');return}
+ if(!nhReferralLink){toast('Реферальная ссылка пока не загружена');return}
  try{if(navigator.share)await navigator.share({title:'NOMER HUNTER',text:'Заходи в NOMER HUNTER! За первое открытие номера мы оба получим по 2 000 монет.',url:nhReferralLink});else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(nhReferralLink);toast('Реферальная ссылка скопирована!')}else{window.prompt('Скопируй свою реферальную ссылку:',nhReferralLink)}}catch(e){if(e&&e.name!=='AbortError')toast('Не удалось поделиться ссылкой')}
 };
 $('refClaim').onclick=claimReferralCoins;
@@ -416,8 +431,7 @@ function generateNumber(free=false){
  if(state.coins<cost){toast('Недостаточно монет для этой попытки');return false}
  if(free){state.level=1;state.freeOpenDate=dayKey()}else{state.coins-=cost}
  state.attempts++;current=makeNumber();state.level=selectedLevel;state.best=Math.max(state.best,tiers[current.rarity].rank);
- saveState();render();renderResult(current,true);openResultModal(current);
- claimFirstOpenReferral();
+ saveState();renderResult(current,true);openResultModal(current);requestAnimationFrame(()=>render());nhFirstOpenPending=true;claimFirstOpenReferral();
  if(free)toast('Бесплатное открытие первого уровня!');return true;
 }
 $('generate').onclick=()=>generateNumber();$('unlockLevel').onclick=unlockNextLevel;
@@ -487,5 +501,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!
 
 render();
 renderReferral();
+document.documentElement.classList.remove('nh-loading');
 registerReferralUser();
 </script></body></html>
