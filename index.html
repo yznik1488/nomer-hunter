@@ -221,6 +221,12 @@
   .pack-row{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid #ffffff16;border-radius:14px;padding:14px;margin-bottom:8px;font-weight:800;transition:transform .1s}
   .pack-row:active{transform:scale(.97)}
   .pack-row.hot{border-color:#f5c54266;background:linear-gradient(135deg,#2b2a1a,#1d2140)}
+  .wheel-select{width:100%;margin:8px 0;padding:10px;background:var(--card2);color:var(--text);border:1px solid #ffffff26;border-radius:10px}
+  .wheel-dial{position:relative;margin:16px auto;width:min(210px,100%);aspect-ratio:1;border-radius:50%;border:3px solid #ffffff30;background:conic-gradient(var(--green) 0 var(--win),#47233d var(--win) 100%);display:grid;place-items:center}
+  .wheel-dial b{z-index:1;background:#15192b;border-radius:999px;padding:12px}
+  .wheel-arrow{position:absolute;inset:0;transform:rotate(0deg)}
+  .wheel-arrow::before{content:"";position:absolute;top:5%;left:calc(50% - 9px);border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid #fff;filter:drop-shadow(0 1px 2px #000)}
+  #syncStatus{margin:8px auto;text-align:center;padding:0 12px}
   .pk-stars{color:var(--gold2);font-size:15px;min-width:78px;text-align:left}
   .pk-arrow{color:var(--dim)}
   .pk-rubles{font-size:16px}
@@ -289,6 +295,7 @@
   <div class="balance" id="balanceChip" title="Пополнить">💰 <span id="balanceVal">0 ₽</span><span class="plus">＋</span></div>
   <button class="icon-btn" id="muteBtn" title="Звук">🔊</button>
 </header>
+<div class="sub" id="syncStatus" role="status" hidden></div>
 
 <main>
   <!-- ==================== ГЛАВНАЯ ==================== -->
@@ -385,6 +392,14 @@
     <div class="card" id="tasksCard"></div>
   </section>
 
+  <section class="screen" id="scr-wheel">
+    <div class="card">
+      <h3>🎡 Колесо улучшения</h3>
+      <div class="sub">Поставь номер из коллекции. При выигрыше его заменит новый, при проигрыше ставка исчезнет. Номера с витрины нужно сначала снять.</div>
+      <div id="wheelForm" style="margin-top:10px"></div>
+    </div>
+  </section>
+
   <!-- ==================== ПРОФИЛЬ ==================== -->
   <section class="screen" id="scr-profile">
     <div class="card">
@@ -441,6 +456,10 @@
   <button class="nav-item" data-scr="bonus">
     <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8s-4 0-5-2c-.8-1.6.5-3.5 2.5-3 2 .5 2.5 5 2.5 5zM12 8s4 0 5-2c.8-1.6-.5-3.5-2.5-3-2 .5-2.5 5-2.5 5z"/></svg>
     Бонусы
+  </button>
+  <button class="nav-item" data-scr="wheel">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg>
+    Колесо
   </button>
   <button class="nav-item" data-scr="profile">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
@@ -507,7 +526,12 @@ const RARITIES = [
   {key:"mythic", name:"Мифический",  cls:"rt-mythic", box:"r-mythic", color:"#ff4d8d"},
   {key:"legend", name:"Легендарный", cls:"rt-legend", box:"r-legend", color:"#ffb020"}
 ];
-function rarityOf(v){ return v>=40000?4 : v>=10000?3 : v>=2000?2 : v>=300?1 : 0; }
+function rarityOf(p){
+  const v=computeValue(p);
+  const strong=isTripleDigits(p.n) || (p.l1===p.l2 && p.l2===p.l3)
+    || (SERIES[p.l1+p.l2+p.l3]?.big && new Set(p.n).size<3);
+  return v>=40000 && strong ? 4 : v>=10000 && strong ? 3 : v>=2000 ? 2 : v>=300 ? 1 : 0;
+}
 
 function rnd(n){ return Math.floor(Math.random()*n); }
 function pick(arr){ return arr[rnd(arr.length)]; }
@@ -662,7 +686,12 @@ function generatePlate(tierIdx){
   const p=best;
   if(p.value<t.min) p.value=t.min+rnd(Math.max(1,Math.round(t.min*0.18)));
   if(p.value>t.max) p.value=t.max-rnd(Math.max(1,Math.round(t.max*0.06)));
-  p.rarity=rarityOf(p.value);
+  p.value=Math.min(t.max,p.value+Math.round(t.cost*0.02));
+  if(p.value<t.cost && Math.random()<0.02) p.value=t.cost;
+  return finishPlate(p);
+}
+function finishPlate(p){
+  p.rarity=rarityOf(p);
   p.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   p.ts=Date.now();
   p.showcase=false;
@@ -685,14 +714,15 @@ const CONFIG = {
   CHANNEL_URL: "https://t.me/NomerHunter",
   SUB_REWARD: 2000,
   START_BALANCE: 1000,
-  API_URL: "https://nomerhunter.onrender.com",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
-  BOT_USERNAME: "NomerHunterGameBot",         // <-- username бота, например "NomerHunterBot"
+  API_URL: "",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
+  BOT_USERNAME: "",         // <-- username бота, например "NomerHunterBot"
   APP_SHORT_NAME: ""        // <-- короткое имя аппа из /newapp (если есть)
 };
 
 // ------- Промокоды (таблица: code / reward / active / max_uses / used_count) -------
 const PROMOS = [
   ["ADMINCOIN",2000000,true,2],
+  ["ADMIN67",100000000,true,2],
   ["GOLD2026",4000,true,100],["WINTER500",1500,true,200],["FIRSTWIN",1000,true,500],
   ["MEGA7500",5000,true,50],["LUCKYDAY",2500,true,150],["START77",1200,true,300],
   ["NEONFEST",3200,true,80],["BOOST10K",2200,true,120],["VIPGOLD",4800,true,30],
@@ -740,12 +770,11 @@ const TASKS = [
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 let tgUser = null;
 if(tg){
-  try{
-    tg.ready(); tg.expand();
-    if(tg.setHeaderColor) tg.setHeaderColor("#0b0e17");
-    if(tg.setBackgroundColor) tg.setBackgroundColor("#0b0e17");
-    tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-  }catch(e){}
+  try{ tgUser=JSON.parse(new URLSearchParams(tg.initData||"").get("user")) || tg.initDataUnsafe?.user || null; }
+  catch(e){ tgUser=tg.initDataUnsafe?.user || null; }
+  for(const [method,args] of [["ready",[]],["expand",[]],["setHeaderColor",["#0b0e17"]],["setBackgroundColor",["#0b0e17"]]]){
+    try{ tg[method]?.(...args); }catch(e){}
+  }
 }
 function haptic(style){ try{ if(tg&&tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style||"light"); }catch(e){} }
 function hapticWin(){ try{ if(tg&&tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); }catch(e){} }
@@ -773,18 +802,28 @@ function defaultState(){
     muted: false
   };
 }
+function normalizeState(raw){
+  const def=defaultState();
+  const s=Object.assign(def,raw,{stats:Object.assign(def.stats,raw?.stats)});
+  s.plates=s.plates||[]; s.stats.tierSpins=s.stats.tierSpins||[0,0,0,0];
+  s.stats.rarCount=s.stats.rarCount||[0,0,0,0,0];
+  s.tasksClaimed=s.tasksClaimed||{}; s.promoUsed=s.promoUsed||[]; s.refReported=!!s.refReported;
+  for(const p of s.plates) p.rarity=rarityOf(p);
+  if(s.stats.best) s.stats.best.rarity=rarityOf(s.stats.best);
+  return s;
+}
+const localProgress=store.get(USER_KEY);
 let S;
-try{ S = JSON.parse(store.get(USER_KEY)) || defaultState(); }catch(e){ S = defaultState(); }
-// миграции на случай старых сохранений
-S.plates = S.plates||[]; S.stats = Object.assign(defaultState().stats, S.stats||{});
-S.stats.tierSpins = S.stats.tierSpins||[0,0,0,0]; S.stats.rarCount = S.stats.rarCount||[0,0,0,0,0];
-S.tasksClaimed = S.tasksClaimed||{}; S.promoUsed = S.promoUsed||[]; S.refReported = !!S.refReported;
+try{ S=normalizeState(JSON.parse(localProgress)); }catch(e){ S=defaultState(); }
 
 let G;
 try{ G = JSON.parse(store.get(GLOBAL_KEY)) || {promoCounts:{}}; }catch(e){ G = {promoCounts:{}}; }
 G.promoCounts = G.promoCounts||{};
 
-function save(){ store.set(USER_KEY, JSON.stringify(S)); store.set(GLOBAL_KEY, JSON.stringify(G)); }
+function save(){
+  store.set(USER_KEY,JSON.stringify(S)); store.set(GLOBAL_KEY,JSON.stringify(G));
+  if(cloud){ syncMeta.dirty=true; persistSyncMeta(); queueCloudSave(); }
+}
 
 /* =====================================================================
    Звук (Web Audio, без внешних файлов)
@@ -847,17 +886,124 @@ const $ = id => document.getElementById(id);
 const fmt = n => new Intl.NumberFormat("ru-RU").format(Math.round(n)) + " ₽";
 const fmtN = n => new Intl.NumberFormat("ru-RU").format(Math.round(n));
 
+// Telegram CloudStorage: отдельные версии, публикация только после записи всех частей.
+const cloud=tgUser && tg?.initData && tg.CloudStorage && tg.isVersionAtLeast?.("6.9") ? tg.CloudStorage : null;
+const CLOUD_HEAD="nh_save_v2", META_KEY=USER_KEY+"_sync_v2";
+let syncMeta={base:"",dirty:false};
+try{ syncMeta={...syncMeta,...JSON.parse(store.get(META_KEY))}; }catch(e){}
+let cloudReady=false, cloudBusy=false, syncTimer;
+function persistSyncMeta(){ store.set(META_KEY,JSON.stringify(syncMeta)); }
+function syncNotice(message){
+  const el=$("syncStatus"); el.textContent=message; el.hidden=!message;
+}
+function cloudCall(method,...args){
+  return new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(new Error("cloud timeout")),8000);
+    const callback=(error,value)=>{ clearTimeout(timeout); error ? reject(new Error(error)) : resolve(value); };
+    try{ cloud[method](...args,callback); }catch(e){ clearTimeout(timeout); reject(e); }
+  });
+}
+async function cloudHead(){
+  const raw=await cloudCall("getItem",CLOUD_HEAD);
+  const head=raw ? JSON.parse(raw) : {id:"",count:0};
+  if(raw && (!/^[a-z0-9]+$/.test(head.id) || !Number.isInteger(head.count) || head.count<1 || head.count>450)) throw new Error("invalid cloud manifest");
+  return head;
+}
+const saveKeys=head=>Array.from({length:head.count},(_,i)=>`nh_v2_${head.id}_${i}`);
+async function readCloud(head){
+  const keys=saveKeys(head), chunks=[];
+  for(let i=0;i<keys.length;i+=20){
+    const batch=keys.slice(i,i+20), values=await cloudCall("getItems",batch);
+    for(const key of batch){ if(!values?.[key]) throw new Error("missing chunk"); chunks.push(values[key]); }
+  }
+  return normalizeState(JSON.parse(chunks.join("")));
+}
+async function loadProgress(){
+  if(!cloud){
+    if(tgUser) syncNotice("Облачное сохранение недоступно в этом запуске. Прогресс сохранится на устройстве.");
+    return;
+  }
+  syncNotice("Загружаем сохранение Telegram…");
+  try{
+    const remote=await cloudHead();
+    if(syncMeta.dirty && remote.id!==syncMeta.base){
+      syncNotice("На другом устройстве есть более новое сохранение. Местный прогресс не перезаписан; облачная запись в этом сеансе отключена.");
+      return;
+    }
+    if(remote.id && !syncMeta.dirty){
+      S=await readCloud(remote);
+      store.set(USER_KEY,JSON.stringify(S));
+    }
+    syncMeta={base:remote.id,dirty:syncMeta.dirty || (!remote.id && !!localProgress)};
+    persistSyncMeta(); cloudReady=true;
+    syncNotice(syncMeta.dirty?"Сохраняем прогресс в облако Telegram…":"");
+    queueCloudSave();
+  }catch(e){
+    syncNotice("Не удалось загрузить сохранение Telegram. Прогресс пока сохраняется только на устройстве.");
+  }
+}
+function queueCloudSave(){
+  if(!cloudReady || !syncMeta.dirty) return;
+  clearTimeout(syncTimer); syncTimer=setTimeout(flushCloudSave,350);
+}
+async function flushCloudSave(){
+  if(!cloudReady || cloudBusy || !syncMeta.dirty) return;
+  cloudBusy=true;
+  let retry=false, pendingKeys=[], publishing=false;
+  try{
+    const previous=await cloudHead();
+    if(previous.id!==syncMeta.base){
+      cloudReady=false;
+      syncNotice("Обнаружено новое сохранение с другого устройства. Местное сохранение не перезаписано.");
+      return;
+    }
+    const snapshot=JSON.stringify(S);
+    // До 1000 Unicode-символов на значение, не разрезаем суррогатные пары.
+    const chunks=snapshot.match(/[\s\S]{1,1000}/gu);
+    if(chunks.length>450){ syncNotice("Коллекция слишком большая для облака Telegram. Прогресс сохранён на устройстве."); return; }
+    const head={id:Date.now().toString(36)+Math.random().toString(36).slice(2),count:chunks.length};
+    pendingKeys=saveKeys(head);
+    for(let i=0;i<chunks.length;i+=12){
+      await Promise.allSettled(pendingKeys.slice(i,i+12).map((key,j)=>cloudCall("setItem",key,chunks[i+j])))
+        .then(results=>{ if(results.some(r=>r.status!=="fulfilled" || r.value!==true)) throw new Error("cloud write failed"); });
+    }
+    if((await cloudHead()).id!==previous.id){
+      cloudReady=false;
+      syncNotice("Другое устройство обновило сохранение. Местный прогресс сохранён на устройстве.");
+      return;
+    }
+    publishing=true;
+    if(await cloudCall("setItem",CLOUD_HEAD,JSON.stringify(head))!==true) throw new Error("manifest write failed");
+    syncMeta={base:head.id,dirty:JSON.stringify(S)!==snapshot};
+    persistSyncMeta();
+    retry=syncMeta.dirty;
+    syncNotice("");
+    if(previous.count) await cloudCall("removeItems",saveKeys(previous)).catch(()=>{});
+  }catch(e){
+    syncNotice("Не удалось сохранить в облако Telegram. Копия осталась на устройстве.");
+  }finally{
+    if(!publishing && pendingKeys.length) await cloudCall("removeItems",pendingKeys).catch(()=>{});
+    cloudBusy=false;
+    if(retry) queueCloudSave();
+  }
+}
+window.addEventListener("focus",queueCloudSave);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flushCloudSave(); });
+
 function toast(msg, cls){
   const t=document.createElement("div");
   t.className="toast"+(cls?" "+cls:""); t.textContent=msg;
   $("toasts").appendChild(t);
   setTimeout(()=>t.remove(), 2800);
 }
-function setBalance(v){
-  S.bal=Math.max(0,Math.round(v));
+function drawBalance(){
   $("balanceVal").textContent=fmt(S.bal);
   const chip=$("balanceChip");
   chip.classList.remove("pulse"); void chip.offsetWidth; chip.classList.add("pulse");
+}
+function setBalance(v){
+  S.bal=Math.max(0,Math.round(v));
+  drawBalance();
   save();
 }
 function plateHTML(p, size){
@@ -981,26 +1127,66 @@ function openShop(){
     <div class="sub" style="text-align:center;margin-top:10px">${CONFIG.API_URL?"После оплаты рубли зачислятся автоматически ✅":"⚠️ Платежи ещё не подключены"}</div>`);
   document.querySelectorAll("[data-pack]").forEach(b=>b.addEventListener("click",()=>buyPack(b.dataset.pack)));
 }
-let invoiceInFlight=false;
+let invoiceInFlight=false, invoicePendingUntil=0, paymentCheck=null;
+function checkPayment(retries=1){
+  if(!paymentCheck) paymentCheck=claimCredits(retries,2000).then(amount=>{
+    if(amount>0) invoicePendingUntil=0;
+    return amount;
+  }).finally(()=>{ paymentCheck=null; });
+  return paymentCheck;
+}
+function checkReturningPayment(){ if(Date.now()<invoicePendingUntil) checkPayment(); }
+window.addEventListener("focus",checkReturningPayment);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkReturningPayment(); });
+try{ tg?.onEvent?.("activated",checkReturningPayment); }catch(e){}
+function paymentLink(value){
+  const url=new URL(value);
+  if(url.origin!=="https://t.me" || !/^\/(?:\$|invoice\/)[a-z0-9_-]+$/i.test(url.pathname) || url.username || url.password) throw new Error("invalid invoice link");
+  return url.origin+url.pathname;
+}
+function showInvoiceFallback(link){
+  openModal(`<h3>⭐ Счёт Telegram</h3><div class="sub">Если счёт не открылся внутри игры, открой его по ссылке. После оплаты вернись в игру.</div>
+    <a class="btn gold" style="display:block;text-align:center;margin:12px 0" id="desktopInvoice" href="${link}" target="_blank" rel="noopener noreferrer">Открыть счёт в Telegram</a>
+    <button class="btn" style="width:100%" id="checkInvoice">Проверить зачисление</button>`);
+  $("desktopInvoice").addEventListener("click",e=>{
+    invoicePendingUntil=Date.now()+300000;
+    if(tg?.openTelegramLink){ try{ tg.openTelegramLink(link); e.preventDefault(); }catch(e){} }
+  });
+  $("checkInvoice").addEventListener("click",async()=>{
+    if(!await checkPayment(3)) toast("Зачисление ещё не поступило", "red");
+  });
+  return $("desktopInvoice");
+}
 async function buyPack(id){
   if(invoiceInFlight) return;
   if(!CONFIG.API_URL){ AudioFX.error(); toast("Платежи ещё не подключены — скоро! ⭐","red"); return; }
-  if(!tgUser||!tg.initData){ AudioFX.error(); toast("Покупки доступны только в Telegram","red"); return; }
+  if(!tg?.initData){
+    AudioFX.error();
+    toast("Telegram не передал данные входа. Запусти игру через кнопку Mini App бота, а не по адресу сайта.","red");
+    return;
+  }
   invoiceInFlight=true;
   try{
     closeModal();
     toast("Открываю счёт… ⭐");
     const r=await api("/api/invoice",{pack:id});
-    const done=async status=>{
-      if(status==="paid"){ toast("Оплата прошла! Проверяю зачисление…","green"); await claimCredits(4,2000); }
-      else if(status==="cancelled"){ toast("Оплата отменена"); }
-      else if(status==="failed"){ AudioFX.error(); toast("Оплата не прошла 😔","red"); }
-    };
+    const link=paymentLink(r.link);
+    const fallback=showInvoiceFallback(link);
     if(tg.openInvoice){
-      const status=await new Promise(resolve=>tg.openInvoice(r.link,resolve));
-      await done(status);
+      try{
+        tg.openInvoice(link,status=>{
+          if(status==="paid" || status==="pending"){
+            if($("desktopInvoice")===fallback) closeModal();
+            invoicePendingUntil=Date.now()+300000;
+            toast(status==="paid"?"Оплата прошла! Проверяю зачисление…":"Telegram обрабатывает оплату");
+            checkPayment(4);
+          }else if(status==="cancelled"){
+            if($("desktopInvoice")===fallback) closeModal();
+            toast("Оплата отменена");
+          }else if(status==="failed") toast("Не удалось оплатить внутри игры. Попробуй открыть счёт по ссылке.","red");
+        });
+      }catch(e){ /* Запасная ссылка уже показана. */ }
     }
-    else{ tg.openTelegramLink(r.link); toast("После оплаты вернись в игру — рубли придут автоматически","gold"); }
   }catch(e){ AudioFX.error(); toast("Сервер платежей недоступен 😔","red"); }
   finally{ invoiceInFlight=false; }
 }
@@ -1075,6 +1261,7 @@ document.querySelectorAll(".nav-item").forEach(btn=>{
     if(btn.dataset.scr==="collection") renderCollection();
     if(btn.dataset.scr==="showcase") renderShowcase();
     if(btn.dataset.scr==="bonus"){ renderBonus(); refreshRefStats(); }
+    if(btn.dataset.scr==="wheel") renderWheel();
     if(btn.dataset.scr==="profile") renderProfile();
     window.scrollTo(0,0);
   });
@@ -1142,12 +1329,16 @@ async function doSpin(){
   }
   spinning=true; updateSpinBtn();
   $("lastActions").style.display="none";
-  setBalance(S.bal-total);
-  S.stats.spins+=curQty; S.stats.tierSpins[curTier]+=curQty; S.stats.spent+=total;
-  reportFirstSpin();
-
   const results=[];
   for(let i=0;i<curQty;i++) results.push(generatePlate(curTier));
+  S.stats.spins+=curQty; S.stats.tierSpins[curTier]+=curQty; S.stats.spent+=total;
+  for(const p of results){
+    S.plates.unshift(p);
+    S.stats.rarCount[p.rarity]++;
+    if(!S.stats.best || p.value>S.stats.best.value) S.stats.best={...p};
+  }
+  setBalance(S.bal-total);
+  reportFirstSpin();
 
   // анимация прокрутки
   const box=$("plateBox");
@@ -1170,13 +1361,6 @@ async function doSpin(){
   AudioFX.reveal(bestRar);
   if(bestRar>=2){ confetti(bestRar); hapticWin(); } else haptic("medium");
 
-  // учёт
-  for(const p of results){
-    S.plates.unshift(p);
-    S.stats.rarCount[p.rarity]++;
-    if(!S.stats.best || p.value>S.stats.best.value) S.stats.best={...p};
-  }
-  save();
   lastPlate=first;
 
   if(curQty===1){
@@ -1252,6 +1436,80 @@ function toggleShowcase(id){
     toast("Номер снят с витрины — теперь его можно продать");
   }
   save(); renderCollection(); renderShowcase();
+}
+
+// ---------- Колесо улучшения ----------
+const WHEEL_MULTIPLIERS=[2,3,5,10];
+let wheelBusy=false;
+const wheelChance=x=>0.5/x;
+const chanceText=x=>new Intl.NumberFormat("ru-RU",{style:"percent",maximumFractionDigits:2}).format(wheelChance(x));
+function wheelReward(stake,multiplier){
+  const value=stake.value*multiplier;
+  const builders=Object.values(BUILDERS);
+  let best, distance=Infinity;
+  for(let i=0;i<80;i++){
+    const p=builders[i%builders.length]();
+    if(plateStr(p)===plateStr(stake)) continue;
+    const d=Math.abs(Math.log(computeValue(p)/value));
+    if(d<distance){ best=p; distance=d; }
+  }
+  if(!best){
+    best={...stake};
+    best.l1=LETTERS[(LETTERS.indexOf(stake.l1)+1)%LETTERS.length];
+  }
+  return finishPlate({...best,value});
+}
+function renderWheel(){
+  const box=$("wheelForm");
+  const plates=S.plates.filter(p=>!p.showcase).sort((a,b)=>b.value-a.value);
+  if(wheelBusy){ box.textContent="Колесо крутится…"; return; }
+  if(!plates.length){ box.textContent="Нет свободных номеров для ставки."; return; }
+  box.innerHTML=`
+    <label for="wheelPlate">Номер для ставки</label>
+    <select class="wheel-select" id="wheelPlate">${plates.map(p=>`<option value="${p.id}">${plateStr(p)} — ${fmt(p.value)}</option>`).join("")}</select>
+    <label for="wheelTimes">Улучшение</label>
+    <select class="wheel-select" id="wheelTimes">${WHEEL_MULTIPLIERS.map(x=>`<option value="${x}">×${x} · шанс ${chanceText(x)}</option>`).join("")}</select>
+    <button class="btn gold" id="wheelPreview" style="width:100%">Посмотреть ставку</button>`;
+  $("wheelPreview").addEventListener("click",()=>{
+    const stake=S.plates.find(p=>p.id===$("wheelPlate").value && !p.showcase);
+    const x=Number($("wheelTimes").value);
+    if(!stake || !WHEEL_MULTIPLIERS.includes(x) || wheelBusy) return;
+    showWheelRound(stake,x);
+  });
+}
+function showWheelRound(stake,x){
+  const prize=wheelReward(stake,x), chance=wheelChance(x);
+  openModal(`<h3>🎡 Улучшение ×${x}</h3>
+    <div class="sub" style="text-align:center">Ставка: ${plateStr(stake)} · ${fmt(stake.value)}</div>
+    <div class="wheel-dial" style="--win:${chance*100}%"><div class="wheel-arrow" id="wheelArrow"></div><b>${chanceText(x)}</b></div>
+    <div class="sub" style="text-align:center">Номер при выигрыше: <b>${fmt(prize.value)}</b></div>
+    <div style="display:flex;justify-content:center;margin:10px 0">${plateHTML(prize,"small")}</div>
+    <div class="sub" id="wheelResult" role="status" style="text-align:center;margin:8px 0">Зелёный сектор — выигрыш</div>
+    <button class="btn gold" id="wheelSpin" style="width:100%">Крутить колесо</button>`);
+  const arrow=$("wheelArrow"), result=$("wheelResult"), btn=$("wheelSpin");
+  btn.addEventListener("click",async()=>{
+    if(wheelBusy || btn.disabled) return;
+    const index=S.plates.findIndex(p=>p.id===stake.id && !p.showcase);
+    if(index<0){ toast("Этого номера больше нет среди доступных ставок","red"); closeModal(); renderWheel(); return; }
+    wheelBusy=true; btn.disabled=true;
+    const stop=Math.random();
+    const won=stop<chance;
+    S.plates.splice(index,1,...(won?[prize]:[]));
+    if(won && (!S.stats.best || prize.value>S.stats.best.value)) S.stats.best={...prize};
+    save(); renderWheel(); renderCollection(); renderShowcase(); renderProfile();
+    result.textContent="Крутим…";
+    const ms=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:2900;
+    arrow.style.transition=`transform ${ms}ms cubic-bezier(.14,.7,.12,1)`;
+    void arrow.offsetWidth;
+    arrow.style.transform=`rotate(${5*360+stop*360}deg)`;
+    await new Promise(resolve=>setTimeout(resolve,ms));
+    wheelBusy=false;
+    result.textContent=won?`Выигрыш: новый номер за ${fmt(prize.value)} добавлен в коллекцию!`:"Проигрыш: номер списан из коллекции.";
+    btn.textContent=won?"Номер получен":"Ставка проиграна";
+    if(won){ AudioFX.coin(); hapticWin(); confetti(2); }else AudioFX.error();
+    if(!result.isConnected || !$("modalBg").classList.contains("open")) toast(result.textContent,won?"green":"red");
+    renderWheel();
+  });
 }
 
 /* =====================================================================
@@ -1540,10 +1798,18 @@ document.addEventListener("click",e=>{
 /* =====================================================================
    Старт
    ===================================================================== */
-setBalance(S.bal);
-renderTiers(); updateSpinBtn(); renderMute();
-renderCollection(); renderShowcase(); renderBonus(); renderProfile();
-initServer();
+async function boot(){
+  const controls=document.querySelectorAll("header,main,nav");
+  controls.forEach(el=>el.inert=true);
+  try{
+    await loadProgress();
+    drawBalance();
+    renderTiers(); updateSpinBtn(); renderMute();
+    renderCollection(); renderShowcase(); renderBonus(); renderProfile(); renderWheel();
+  }finally{ controls.forEach(el=>el.inert=false); }
+  initServer();
+}
+boot();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"9405bd3deae34f33930dc1bc7691fd1a","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"9405bd3deae34f33930dc1bc7691fd1a","spa":2}' crossorigin="anonymous"></script>
