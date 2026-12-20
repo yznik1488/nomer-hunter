@@ -222,10 +222,30 @@
   .pack-row:active{transform:scale(.97)}
   .pack-row.hot{border-color:#f5c54266;background:linear-gradient(135deg,#2b2a1a,#1d2140)}
   .wheel-select{width:100%;margin:8px 0;padding:10px;background:var(--card2);color:var(--text);border:1px solid #ffffff26;border-radius:10px}
-  .wheel-dial{position:relative;margin:16px auto;width:min(210px,100%);aspect-ratio:1;border-radius:50%;border:3px solid #ffffff30;background:conic-gradient(var(--green) 0 var(--win),#47233d var(--win) 100%);display:grid;place-items:center}
-  .wheel-dial b{z-index:1;background:#15192b;border-radius:999px;padding:12px}
-  .wheel-arrow{position:absolute;inset:0;transform:rotate(0deg)}
-  .wheel-arrow::before{content:"";position:absolute;top:5%;left:calc(50% - 9px);border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid #fff;filter:drop-shadow(0 1px 2px #000)}
+  .wheel-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:clamp(6px,2vw,12px);max-width:460px;margin:16px auto 10px;text-align:center}
+  .wheel-stage > *{min-width:0}
+  .wheel-card-face{width:100%;aspect-ratio:1;display:grid;place-content:center;gap:4px;padding:3px;border:1px solid #ffffff25;border-radius:12px;background:linear-gradient(145deg,#252945,#181b31);font-weight:900;font-size:clamp(10px,3.1vw,17px);line-height:1.1;white-space:nowrap}
+  .wheel-card.prize .wheel-card-face{border-color:#f5c54266;background:linear-gradient(145deg,#37301d,#221f30);color:var(--gold2)}
+  .wheel-region{font-size:.72em;color:var(--dim)}
+  .wheel-caption{display:block;color:var(--dim);font-size:11px;margin:6px 0 2px}
+  .wheel-price{font-size:clamp(10px,2.8vw,15px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .wheel-dial{position:relative;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #ffffff35;background:conic-gradient(from 0deg at 50% 50%,#3ddc84 0 var(--win),#58324f var(--win) 1turn);box-shadow:0 0 0 3px #ffffff0b,inset 0 0 20px #14162866;isolation:isolate}
+  .wheel-dial::before{content:"";position:absolute;inset:8%;border:1px solid #ffffff30;border-radius:50%;pointer-events:none}
+  .wheel-dial::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#f6d37e;border:2px solid #141628;box-shadow:0 0 0 2px #ffffff26;pointer-events:none}
+  .wheel-arrow{position:absolute;inset:0;direction:ltr;transform-origin:50% 50%;transform:rotate(0deg);filter:drop-shadow(0 1px 2px #15101d)}
+  .wheel-arrow::before{content:"";position:absolute;top:4%;bottom:48%;left:46%;right:46%;background:#fff4d8;clip-path:polygon(50% 0,100% 35%,66% 31%,66% 100%,34% 100%,34% 31%,0 35%)}
+  .wheel-chance{display:block;color:var(--green);font-weight:900;font-size:clamp(15px,5vw,23px);font-variant-numeric:tabular-nums}
+  .wheel-odds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:13px auto 10px;max-width:460px}
+  .wheel-odds .chip{padding:8px 2px;font-size:clamp(10px,3vw,13px);margin:0;white-space:nowrap}
+  .wheel-result{text-align:center;min-height:2.7em;margin:8px 0;display:grid;place-items:center}
+  @media(max-width:420px){
+    .modal:has(.wheel-stage){padding:15px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:90dvh}
+    .wheel-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:7px;margin:12px auto 8px}
+    .wheel-card-face{border-radius:9px}
+    .wheel-caption{font-size:10px;line-height:1.15}
+    .wheel-odds{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .wheel-odds .chip{min-height:40px;font-size:13px}
+  }
   #syncStatus{margin:8px auto;text-align:center;padding:0 12px}
   .pk-stars{color:var(--gold2);font-size:15px;min-width:78px;text-align:left}
   .pk-arrow{color:var(--dim)}
@@ -445,6 +465,10 @@
     <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11v2M11 11v2M15 11v2M18 11v2"/></svg>
     Игра
   </button>
+  <button class="nav-item" data-scr="wheel">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg>
+    Колесо
+  </button>
   <button class="nav-item" data-scr="collection">
     <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M10 7.5h4M10 16.5h4"/></svg>
     Коллекция
@@ -456,10 +480,6 @@
   <button class="nav-item" data-scr="bonus">
     <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8s-4 0-5-2c-.8-1.6.5-3.5 2.5-3 2 .5 2.5 5 2.5 5zM12 8s4 0 5-2c.8-1.6-.5-3.5-2.5-3-2 .5-2.5 5-2.5 5z"/></svg>
     Бонусы
-  </button>
-  <button class="nav-item" data-scr="wheel">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg>
-    Колесо
   </button>
   <button class="nav-item" data-scr="profile">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
@@ -834,10 +854,12 @@ const AudioFX = (()=>{
     if(!ctx){
       const AC = window.AudioContext||window.webkitAudioContext;
       if(!AC) return false;
-      ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+      try{
+        ctx = new AC();
+        master = ctx.createGain(); master.gain.value = S.muted?0:0.5; master.connect(ctx.destination);
+      }catch(e){ ctx=null; master=null; return false; }
     }
-    if(ctx.state==="suspended") ctx.resume();
+    if(ctx.state==="suspended") ctx.resume().catch(()=>{});
     return true;
   }
   function tone(freq, t0, dur, type, vol, slideTo){
@@ -862,11 +884,34 @@ const AudioFX = (()=>{
   }
   return {
     unlock(){ ensure(); },
+    setMuted(muted){ if(master) master.gain.value=muted?0:0.5; },
     click(){ tone(650,0,0.06,"square",0.08,850); },
     tick(){ tone(950+Math.random()*250,0,0.025,"square",0.05); },
     error(){ tone(170,0,0.2,"sawtooth",0.14,110); },
     sell(){ tone(1250,0,0.09,"sine",0.22); tone(1870,0.07,0.14,"sine",0.2); noise(0.02,0.1,0.05); tone(2500,0.13,0.1,"sine",0.1); },
     coin(){ tone(880,0,0.08,"square",0.12); tone(1320,0.08,0.12,"square",0.12); tone(1760,0.16,0.16,"square",0.1); },
+    wheelSpin(ms,isVisible){
+      if(ms<=0) return ()=>{};
+      const start=performance.now();
+      let timer;
+      function click(){
+        const progress=(performance.now()-start)/ms;
+        if(progress>=0.97 || !isVisible()) return;
+        tone(920-390*progress,0,0.035,"triangle",0.095,650-290*progress);
+        const wait=48+265*progress**2.7;
+        if(progress+wait/ms<0.97) timer=setTimeout(click,wait);
+      }
+      click();
+      return ()=>clearTimeout(timer);
+    },
+    wheelWin(){
+      [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.082,0.24,"triangle",0.14));
+      tone(1567.98,0.30,0.34,"sine",0.09);
+    },
+    wheelLoss(){
+      tone(329.63,0,0.13,"triangle",0.14,293.66);
+      tone(220,0.11,0.25,"sine",0.20,146.83);
+    },
     reveal(r){
       if(r<=1){ tone(440,0,0.1,"triangle",0.18); tone(660,0.09,0.14,"triangle",0.18); }
       else if(r===2){ [523,659,784].forEach((f,i)=>tone(f,i*0.08,0.18,"triangle",0.2)); noise(0.1,0.15,0.04); }
@@ -1439,12 +1484,19 @@ function toggleShowcase(id){
 }
 
 // ---------- Колесо улучшения ----------
-const WHEEL_MULTIPLIERS=[2,3,5,10];
-let wheelBusy=false;
-const wheelChance=x=>0.5/x;
-const chanceText=x=>new Intl.NumberFormat("ru-RU",{style:"percent",maximumFractionDigits:2}).format(wheelChance(x));
-function wheelReward(stake,multiplier){
-  const value=stake.value*multiplier;
+const WHEEL_PERCENTAGES=[75,50,30,25,10,1];
+let wheelBusy=false, wheelPercent=25;
+const wheelPrice=(stake,percent)=>Math.min(Number.MAX_SAFE_INTEGER,Math.round(stake.value/(percent/100)));
+function wheelLanding(percent,roll){
+  const boundary=percent*3.6, won=roll<percent/100;
+  const start=won?0:boundary, end=won?boundary:360;
+  const pad=Math.min(2.5,(end-start)*0.18);
+  // Розыгрыш остаётся прежним; буфер нужен только для читаемой остановки.
+  const angle=Math.max(start+pad,Math.min(end-pad,roll*360));
+  return {won,angle};
+}
+function wheelReward(stake,percent){
+  const value=wheelPrice(stake,percent);
   const builders=Object.values(BUILDERS);
   let best, distance=Infinity;
   for(let i=0;i<80;i++){
@@ -1467,46 +1519,70 @@ function renderWheel(){
   box.innerHTML=`
     <label for="wheelPlate">Номер для ставки</label>
     <select class="wheel-select" id="wheelPlate">${plates.map(p=>`<option value="${p.id}">${plateStr(p)} — ${fmt(p.value)}</option>`).join("")}</select>
-    <label for="wheelTimes">Улучшение</label>
-    <select class="wheel-select" id="wheelTimes">${WHEEL_MULTIPLIERS.map(x=>`<option value="${x}">×${x} · шанс ${chanceText(x)}</option>`).join("")}</select>
-    <button class="btn gold" id="wheelPreview" style="width:100%">Посмотреть ставку</button>`;
+    <button class="btn gold" id="wheelPreview" style="width:100%">Открыть колесо</button>`;
   $("wheelPreview").addEventListener("click",()=>{
     const stake=S.plates.find(p=>p.id===$("wheelPlate").value && !p.showcase);
-    const x=Number($("wheelTimes").value);
-    if(!stake || !WHEEL_MULTIPLIERS.includes(x) || wheelBusy) return;
-    showWheelRound(stake,x);
+    if(!stake || wheelBusy) return;
+    showWheelRound(stake,wheelPercent);
   });
 }
-function showWheelRound(stake,x){
-  const prize=wheelReward(stake,x), chance=wheelChance(x);
-  openModal(`<h3>🎡 Улучшение ×${x}</h3>
-    <div class="sub" style="text-align:center">Ставка: ${plateStr(stake)} · ${fmt(stake.value)}</div>
-    <div class="wheel-dial" style="--win:${chance*100}%"><div class="wheel-arrow" id="wheelArrow"></div><b>${chanceText(x)}</b></div>
-    <div class="sub" style="text-align:center">Номер при выигрыше: <b>${fmt(prize.value)}</b></div>
-    <div style="display:flex;justify-content:center;margin:10px 0">${plateHTML(prize,"small")}</div>
-    <div class="sub" id="wheelResult" role="status" style="text-align:center;margin:8px 0">Зелёный сектор — выигрыш</div>
+function wheelCard(p,label){
+  return `<div class="wheel-card-face"><span>${p.l1}${p.n}${p.l2}${p.l3}</span><span class="wheel-region">${p.reg} · RUS</span></div>
+    <span class="wheel-caption">${label}</span><b class="wheel-price">${fmt(p.value)}</b>`;
+}
+function showWheelRound(stake,percent){
+  const prizes=new Map();
+  let prize;
+  openModal(`<h3>🎡 Колесо улучшения</h3>
+    <div class="wheel-stage">
+      <div class="wheel-card">${wheelCard(stake,"Твой номер")}</div>
+      <div><div class="wheel-dial" id="wheelDial" aria-hidden="true"><div class="wheel-arrow" id="wheelArrow"></div></div>
+      <span class="wheel-caption">Шанс выигрыша</span><strong class="wheel-chance" id="wheelChance" aria-live="polite"></strong></div>
+      <div class="wheel-card prize" id="wheelPrize"></div>
+    </div>
+    <div class="wheel-odds" id="wheelOdds" role="group" aria-label="Выбери шанс">${WHEEL_PERCENTAGES.map(p=>`<button class="chip" data-percent="${p}" aria-pressed="false">${p}%</button>`).join("")}</div>
+    <div class="sub wheel-result" id="wheelResult" role="status">Зелёный сектор — выигрыш</div>
     <button class="btn gold" id="wheelSpin" style="width:100%">Крутить колесо</button>`);
   const arrow=$("wheelArrow"), result=$("wheelResult"), btn=$("wheelSpin");
+  const choices=[...$("wheelOdds").querySelectorAll("button")];
+  function pickPercent(p){
+    percent=wheelPercent=p;
+    if(!prizes.has(p)) prizes.set(p,wheelReward(stake,p));
+    prize=prizes.get(p);
+    $("wheelDial").style.setProperty("--win",p+"%");
+    $("wheelChance").textContent=p+"%";
+    $("wheelPrize").innerHTML=wheelCard(prize,"При выигрыше");
+    for(const choice of choices){
+      const selected=Number(choice.dataset.percent)===p;
+      choice.classList.toggle("sel",selected);
+      choice.setAttribute("aria-pressed",String(selected));
+    }
+    btn.disabled=prize.value<=stake.value;
+  }
+  for(const choice of choices) choice.addEventListener("click",()=>pickPercent(Number(choice.dataset.percent)));
+  pickPercent(percent);
   btn.addEventListener("click",async()=>{
     if(wheelBusy || btn.disabled) return;
     const index=S.plates.findIndex(p=>p.id===stake.id && !p.showcase);
     if(index<0){ toast("Этого номера больше нет среди доступных ставок","red"); closeModal(); renderWheel(); return; }
     wheelBusy=true; btn.disabled=true;
-    const stop=Math.random();
-    const won=stop<chance;
+    for(const choice of choices) choice.disabled=true;
+    const {won,angle}=wheelLanding(percent,Math.random());
     S.plates.splice(index,1,...(won?[prize]:[]));
     if(won && (!S.stats.best || prize.value>S.stats.best.value)) S.stats.best={...prize};
     save(); renderWheel(); renderCollection(); renderShowcase(); renderProfile();
     result.textContent="Крутим…";
-    const ms=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:2900;
-    arrow.style.transition=`transform ${ms}ms cubic-bezier(.14,.7,.12,1)`;
+    const ms=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:3400;
+    arrow.style.transition=`transform ${ms}ms cubic-bezier(.20,.68,.16,1)`;
     void arrow.offsetWidth;
-    arrow.style.transform=`rotate(${5*360+stop*360}deg)`;
+    arrow.style.transform=`rotate(${5*360+angle}deg)`;
+    const stopSound=AudioFX.wheelSpin(ms,()=>arrow.isConnected && $("modalBg").classList.contains("open"));
     await new Promise(resolve=>setTimeout(resolve,ms));
+    stopSound();
     wheelBusy=false;
     result.textContent=won?`Выигрыш: новый номер за ${fmt(prize.value)} добавлен в коллекцию!`:"Проигрыш: номер списан из коллекции.";
     btn.textContent=won?"Номер получен":"Ставка проиграна";
-    if(won){ AudioFX.coin(); hapticWin(); confetti(2); }else AudioFX.error();
+    if(won){ AudioFX.wheelWin(); hapticWin(); confetti(2); }else AudioFX.wheelLoss();
     if(!result.isConnected || !$("modalBg").classList.contains("open")) toast(result.textContent,won?"green":"red");
     renderWheel();
   });
@@ -1779,7 +1855,7 @@ $("resetBtn").addEventListener("click",()=>{
 /* =====================================================================
    Звук вкл/выкл + глобальный звук кнопок
    ===================================================================== */
-function renderMute(){ $("muteBtn").textContent=S.muted?"🔇":"🔊"; }
+function renderMute(){ $("muteBtn").textContent=S.muted?"🔇":"🔊"; AudioFX.setMuted(S.muted); }
 $("muteBtn").addEventListener("click",()=>{
   S.muted=!S.muted; save(); renderMute();
   if(!S.muted) AudioFX.click();
