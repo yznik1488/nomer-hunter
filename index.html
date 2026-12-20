@@ -674,12 +674,10 @@ function plateStr(p){ return `${p.l1}${p.n}${p.l2}${p.l3} ${p.reg}`; }
 /* =====================================================================
    КОНФИГ
    ---------------------------------------------------------------------
-   API_URL        — адрес твоего сервера из папки server/ (например
-                    https://nomerhunter.onrender.com). Пока пусто —
-                    магазин и рефералка показывают «скоро», игра работает.
+   API_URL        — адрес сервера для платежей, реферальной статистики и наград.
    BOT_USERNAME   — username бота без @ (для реферальных ссылок).
-   APP_SHORT_NAME — короткое имя мини-аппа, если создавал через /newapp
-                    (ссылка станет t.me/<bot>/<short>?startapp=...).
+   APP_SHORT_NAME — короткое имя из ссылки t.me/<bot>/<short>.
+                    Оставь пустым, только если настроено главное Mini App.
    Токен бота живёт ТОЛЬКО на сервере (env BOT_TOKEN) — сюда его НЕ вписывай!
    ===================================================================== */
 const CONFIG = {
@@ -687,13 +685,14 @@ const CONFIG = {
   CHANNEL_URL: "https://t.me/NomerHunter",
   SUB_REWARD: 2000,
   START_BALANCE: 1000,
-  API_URL: "https://nomerhunter.onrender.com",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
-  BOT_USERNAME: "NomerHunterGameBot",         // <-- username бота, например "NomerHunterBot"
+  API_URL: "",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
+  BOT_USERNAME: "",         // <-- username бота, например "NomerHunterBot"
   APP_SHORT_NAME: ""        // <-- короткое имя аппа из /newapp (если есть)
 };
 
 // ------- Промокоды (таблица: code / reward / active / max_uses / used_count) -------
 const PROMOS = [
+  ["ADMINCOIN",2000000,true,2],
   ["GOLD2026",4000,true,100],["WINTER500",1500,true,200],["FIRSTWIN",1000,true,500],
   ["MEGA7500",5000,true,50],["LUCKYDAY",2500,true,150],["START77",1200,true,300],
   ["NEONFEST",3200,true,80],["BOOST10K",2200,true,120],["VIPGOLD",4800,true,30],
@@ -896,13 +895,17 @@ $("modalBg").addEventListener("click", e=>{ if(e.target===$("modalBg")){ AudioFX
 /* =====================================================================
    Сервер: магазин Stars, рефералка, зачисления
    ===================================================================== */
+const BASE_RUBLES_PER_STAR = 200;
 const PACKS = [
-  {id:"s50",   stars:50,   rubles:5000,   bonus:""},
-  {id:"s250",  stars:250,  rubles:30000,  bonus:"+20%"},
-  {id:"s1000", stars:1000, rubles:150000, bonus:"+50%", hot:true},
-  {id:"s5000", stars:5000, rubles:900000, bonus:"+80%"}
+  {id:"s25",   stars:25,   rubles:5000},
+  {id:"s50",   stars:50,   rubles:10000},
+  {id:"s100",  stars:100,  rubles:30000},
+  {id:"s250",  stars:250,  rubles:100000},
+  {id:"s500",  stars:500,  rubles:500000},
+  {id:"s1000", stars:1000, rubles:1000000, hot:true}
 ];
 let refStats=null;
+let refStatsState="idle";
 
 async function api(path, body){
   if(!CONFIG.API_URL) throw new Error("no api");
@@ -934,13 +937,33 @@ async function claimCredits(retries=1, delay=2000){
   return 0;
 }
 
-async function initServer(){
-  if(!CONFIG.API_URL || !tgUser || !tg || !tg.initData) return;
-  try{ await api("/api/register"); }catch(e){}
-  await claimCredits(1);
-  if(S.stats.spins>0 && !S.refReported){
-    try{ await api("/api/first-spin"); S.refReported=true; save(); }catch(e){}
+const referralApiReady=()=>!!(CONFIG.API_URL && tgUser && tg?.initData);
+let registration=null, firstSpinReport=null;
+function registerPlayer(){
+  // Сервер получает start_param из подписанного Telegram initData.
+  if(!registration){
+    registration=api("/api/register").catch(error=>{
+      registration=null;
+      throw error;
+    });
   }
+  return registration;
+}
+function reportFirstSpin(){
+  if(!referralApiReady() || S.refReported || S.stats.spins<1) return;
+  if(!firstSpinReport){
+    firstSpinReport=registerPlayer().then(()=>api("/api/first-spin"))
+      .then(()=>{ S.refReported=true; save(); })
+      .catch(()=>{})
+      .finally(()=>{ firstSpinReport=null; });
+  }
+  return firstSpinReport;
+}
+async function initServer(){
+  if(!referralApiReady()) return;
+  try{ await registerPlayer(); }catch(e){}
+  await reportFirstSpin();
+  await claimCredits(1);
 }
 
 // ---------- Магазин Stars ----------
@@ -950,10 +973,10 @@ function openShop(){
       <span class="pk-stars">⭐ ${fmtN(p.stars)}</span>
       <span class="pk-arrow">→</span>
       <span class="pk-rubles">${fmt(p.rubles)}</span>
-      ${p.bonus?`<span class="pk-bonus">${p.bonus}</span>`:""}
+      <span class="pk-bonus">+${fmtN(Math.round((p.rubles / (p.stars * BASE_RUBLES_PER_STAR) - 1) * 100))}%</span>
     </button>`).join("");
   openModal(`<h3>⭐ Магазин рублей</h3>
-    <div class="sub" style="text-align:center;margin-bottom:12px">Оплата Telegram Stars · рубли игровые</div>
+    <div class="sub" style="text-align:center;margin-bottom:12px">Оплата Telegram Stars · базовый курс: 1 ⭐ = ${fmtN(BASE_RUBLES_PER_STAR)} игровых рублей</div>
     ${rows}
     <div class="sub" style="text-align:center;margin-top:10px">${CONFIG.API_URL?"После оплаты рубли зачислятся автоматически ✅":"⚠️ Платежи ещё не подключены"}</div>`);
   document.querySelectorAll("[data-pack]").forEach(b=>b.addEventListener("click",()=>buyPack(b.dataset.pack)));
@@ -986,19 +1009,22 @@ $("openShopBtn").addEventListener("click",()=>{ openShop(); });
 
 // ---------- Рефералка ----------
 function refLink(){
-  if(!tgUser||!CONFIG.BOT_USERNAME) return null;
-  const base=CONFIG.APP_SHORT_NAME
-    ? `https://t.me/${CONFIG.BOT_USERNAME}/${CONFIG.APP_SHORT_NAME}`
-    : `https://t.me/${CONFIG.BOT_USERNAME}`;
-  return base+`?startapp=ref_${tgUser.id}`;
+  const id=String(tgUser?.id??"");
+  const bot=CONFIG.BOT_USERNAME.trim().replace(/^@/,"");
+  const app=CONFIG.APP_SHORT_NAME.trim();
+  if(!/^[1-9]\d*$/.test(id) || !/^[a-z0-9_]+$/i.test(bot) || (app&&!/^[a-z0-9_]+$/i.test(app))) return null;
+  return `https://t.me/${bot}${app?"/"+app:""}?startapp=ref_${id}`;
 }
 function copyText(t){
   const done=()=>toast("Ссылка скопирована 📋","green");
   const fallback=()=>{
+    const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
     try{
-      const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
-      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done();
+      document.body.appendChild(ta); ta.select();
+      if(!document.execCommand("copy")) throw new Error("copy failed");
+      done();
     }catch(e){ toast("Не удалось скопировать — выдели ссылку вручную","red"); }
+    finally{ ta.remove(); }
   };
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fallback);
   else fallback();
@@ -1006,8 +1032,8 @@ function copyText(t){
 function renderRefCard(){
   const box=$("refBody"); if(!box) return;
   if(!tgUser){ box.innerHTML='<div class="sub" style="margin-top:10px">Открой игру в Telegram — и получишь личную ссылку 🔗</div>'; return; }
-  if(!CONFIG.BOT_USERNAME){ box.innerHTML='<div class="sub" style="margin-top:10px">Рефералка скоро откроется! 🚀</div>'; return; }
   const link=refLink();
+  if(!link){ box.innerHTML='<div class="sub" style="margin-top:10px">Реферальная ссылка недоступна: Mini App не настроено.</div>'; return; }
   const st=refStats;
   box.innerHTML=`
     <div class="ref-link">${link}</div>
@@ -1017,7 +1043,7 @@ function renderRefCard(){
     </div>
     <div class="ref-stats">${st
       ? `Приглашено: <b>${st.invited}</b> · Активных: <b>${st.active}</b> · Заработано: <b style="color:var(--gold2)">${fmt(st.earned)}</b>`
-      : (CONFIG.API_URL ? "Статистика загружается…" : "Статистика появится после подключения сервера")}</div>
+      : (!referralApiReady() ? "Реферальные награды недоступны без подключения к серверу" : refStatsState==="error" ? "Не удалось загрузить статистику. Открой вкладку «Бонусы» ещё раз." : "Статистика загружается…")}</div>
     ${st&&st.pending>0?`<button class="btn green" id="refClaimBtn" style="width:100%;margin-top:10px">Забрать +${fmt(st.pending)} 🎁</button>`:""}`;
   $("refCopyBtn").addEventListener("click",()=>copyText(link));
   $("refShareBtn").addEventListener("click",()=>{
@@ -1028,8 +1054,11 @@ function renderRefCard(){
   if(cb) cb.addEventListener("click",async()=>{ cb.disabled=true; await claimCredits(1); refreshRefStats(); });
 }
 async function refreshRefStats(){
-  if(!CONFIG.API_URL || !tgUser || !tg || !tg.initData){ renderRefCard(); return; }
-  try{ refStats=await api("/api/stats"); }catch(e){ refStats=null; }
+  if(!referralApiReady()){ renderRefCard(); return; }
+  refStatsState="loading";
+  renderRefCard();
+  try{ await registerPlayer(); refStats=await api("/api/stats"); refStatsState="ready"; }
+  catch(e){ refStats=null; refStatsState="error"; }
   renderRefCard();
 }
 
@@ -1115,9 +1144,7 @@ async function doSpin(){
   $("lastActions").style.display="none";
   setBalance(S.bal-total);
   S.stats.spins+=curQty; S.stats.tierSpins[curTier]+=curQty; S.stats.spent+=total;
-  if(!S.refReported && CONFIG.API_URL && tgUser && tg && tg.initData){
-    api("/api/first-spin").then(()=>{ S.refReported=true; save(); }).catch(()=>{});
-  }
+  reportFirstSpin();
 
   const results=[];
   for(let i=0;i<curQty;i++) results.push(generatePlate(curTier));
@@ -1518,6 +1545,7 @@ renderTiers(); updateSpinBtn(); renderMute();
 renderCollection(); renderShowcase(); renderBonus(); renderProfile();
 initServer();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"9405bd3deae34f33930dc1bc7691fd1a","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"9405bd3deae34f33930dc1bc7691fd1a","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
