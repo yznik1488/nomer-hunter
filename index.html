@@ -687,8 +687,8 @@ const CONFIG = {
   CHANNEL_URL: "https://t.me/NomerHunter",
   SUB_REWARD: 2000,
   START_BALANCE: 1000,
-  API_URL: "https://nomerhunter.onrender.com",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
-  BOT_USERNAME: "NomerHunterGameBot",         // <-- username бота, например "NomerHunterBot"
+  API_URL: "",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
+  BOT_USERNAME: "",         // <-- username бота, например "NomerHunterBot"
   APP_SHORT_NAME: ""        // <-- короткое имя аппа из /newapp (если есть)
 };
 
@@ -958,21 +958,28 @@ function openShop(){
     <div class="sub" style="text-align:center;margin-top:10px">${CONFIG.API_URL?"После оплаты рубли зачислятся автоматически ✅":"⚠️ Платежи ещё не подключены"}</div>`);
   document.querySelectorAll("[data-pack]").forEach(b=>b.addEventListener("click",()=>buyPack(b.dataset.pack)));
 }
+let invoiceInFlight=false;
 async function buyPack(id){
+  if(invoiceInFlight) return;
   if(!CONFIG.API_URL){ AudioFX.error(); toast("Платежи ещё не подключены — скоро! ⭐","red"); return; }
   if(!tgUser||!tg.initData){ AudioFX.error(); toast("Покупки доступны только в Telegram","red"); return; }
-  closeModal();
-  toast("Открываю счёт… ⭐");
+  invoiceInFlight=true;
   try{
+    closeModal();
+    toast("Открываю счёт… ⭐");
     const r=await api("/api/invoice",{pack:id});
     const done=async status=>{
       if(status==="paid"){ toast("Оплата прошла! Проверяю зачисление…","green"); await claimCredits(4,2000); }
       else if(status==="cancelled"){ toast("Оплата отменена"); }
       else if(status==="failed"){ AudioFX.error(); toast("Оплата не прошла 😔","red"); }
     };
-    if(tg.openInvoice) tg.openInvoice(r.link,done);
+    if(tg.openInvoice){
+      const status=await new Promise(resolve=>tg.openInvoice(r.link,resolve));
+      await done(status);
+    }
     else{ tg.openTelegramLink(r.link); toast("После оплаты вернись в игру — рубли придут автоматически","gold"); }
   }catch(e){ AudioFX.error(); toast("Сервер платежей недоступен 😔","red"); }
+  finally{ invoiceInFlight=false; }
 }
 $("balanceChip").addEventListener("click",()=>{ AudioFX.click(); haptic("light"); openShop(); });
 $("openShopBtn").addEventListener("click",()=>{ openShop(); });
@@ -1511,5 +1518,6 @@ renderTiers(); updateSpinBtn(); renderMute();
 renderCollection(); renderShowcase(); renderBonus(); renderProfile();
 initServer();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"9405bd3deae34f33930dc1bc7691fd1a","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
