@@ -257,7 +257,6 @@
     .wheel-odds .chip{min-height:40px;font-size:13px}
   }
   #syncStatus{margin:8px auto;text-align:center;padding:0 12px}
-  #syncStatus .sync-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
   .pk-stars{color:var(--gold2);font-size:15px;min-width:78px;text-align:left}
   .pk-arrow{color:var(--dim)}
   .pk-rubles{font-size:16px}
@@ -746,8 +745,8 @@ const CONFIG = {
   CHANNEL_URL: "https://t.me/NomerHunter",
   SUB_REWARD: 2000,
   START_BALANCE: 1000,
-  API_URL: "https://nomerhunter.onrender.com",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
-  BOT_USERNAME: "NomerHunterGameBot",         // <-- username бота, например "NomerHunterBot"
+  API_URL: "",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
+  BOT_USERNAME: "",         // <-- username бота, например "NomerHunterBot"
   APP_SHORT_NAME: ""        // <-- короткое имя аппа из /newapp (если есть)
 };
 
@@ -855,8 +854,6 @@ G.promoCounts = G.promoCounts||{};
 function save(){
   store.set(USER_KEY,JSON.stringify(S)); store.set(GLOBAL_KEY,JSON.stringify(G));
   if(cloud){ syncMeta.dirty=true; persistSyncMeta(); queueCloudSave(); }
-  const summary=$("syncLocalSummary");
-  if(summary) summary.textContent=`${fmt(S.bal)} · номеров: ${S.plates.length}`;
 }
 
 /* =====================================================================
@@ -1000,54 +997,36 @@ function downloadSyncBackup(){
 }
 async function resolveCloudConflict(head){
   cloudReady=false;
-  if(!head.id){ resumeSync(head,true); return; }
-  const remote=await readCloud(head);
-  if(JSON.stringify(S)===JSON.stringify(remote)){
-    resumeSync(head,false);
-    return;
-  }
-  const el=$("syncStatus");
-  const refreshLabels=()=>{ $("syncLocalSummary").textContent=`${fmt(S.bal)} · номеров: ${S.plates.length}`; };
-  el.hidden=false;
-  el.innerHTML=`<div>На устройстве и в Telegram разные сохранения. Выбери, какое продолжить. Обе копии останутся в резерве на этом устройстве.</div>
-    <div class="sync-actions">
-      <button class="btn" id="syncUseLocal">Оставить с устройства<br><small id="syncLocalSummary"></small></button>
-      <button class="btn gold" id="syncUseCloud">Загрузить из Telegram<br><small>${fmt(remote.bal)} · номеров: ${remote.plates.length}</small></button>
-    </div><div id="syncConflictDetail" role="status"></div>`;
-  refreshLabels();
-  const localButton=$("syncUseLocal"), cloudButton=$("syncUseCloud"), detail=$("syncConflictDetail");
-  async function choose(useCloud){
-    if(spinning || wheelBusy){ detail.textContent="Дождись окончания вращения и нажми ещё раз."; return; }
-    localButton.disabled=cloudButton.disabled=true;
-    try{
+  syncNotice("");
+  try{
+    for(let i=0;i<3;i++){
+      if(!head.id){ resumeSync(head,true); return; }
+      const remote=await readCloud(head);
       const current=await cloudHead();
-      if(current.id!==head.id){
-        await resolveCloudConflict(current);
+      if(current.id!==head.id){ head=current; continue; }
+      if(JSON.stringify(S)===JSON.stringify(remote)){
+        resumeSync(head,false);
         return;
       }
-      if(spinning || wheelBusy){ detail.textContent="Дождись окончания вращения и нажми ещё раз."; return; }
-      keepSyncBackup(S,remote);
-      if(useCloud){
-        S=remote;
-        store.set(USER_KEY,JSON.stringify(S));
-        lastPlate=null;
-        $("lastActions").style.display="none";
-        drawBalance(); renderMute(); renderCollection(); renderShowcase(); renderBonus(); renderProfile(); renderWheel();
+      if(spinning || wheelBusy){
+        cloudReady=true;
+        queueCloudSave();
+        return;
       }
-      resumeSync(current,!useCloud);
-      const backup=$("syncBackupDownload");
-      backup.hidden=false;
-      toast(useCloud?"Прогресс из Telegram загружен":"Копия с устройства выбрана","green");
-      if(!useCloud) flushCloudSave();
-    }catch(e){
-      detail.textContent="Не удалось безопасно применить выбор. Сохранения не перезаписаны. Проверь свободное место и подключение, затем повтори.";
-      if(detail.isConnected) refreshLabels();
-    }finally{
-      localButton.disabled=cloudButton.disabled=false;
+      keepSyncBackup(S,remote);
+      store.set(USER_KEY,JSON.stringify(remote));
+      S=remote;
+      resumeSync(head,false);
+      lastPlate=null;
+      $("lastActions").style.display="none";
+      drawBalance(); renderMute(); renderCollection(); renderShowcase(); renderBonus(); renderProfile(); renderWheel();
+      $("syncBackupDownload").hidden=false;
+      return;
     }
-  }
-  localButton.addEventListener("click",()=>choose(false));
-  cloudButton.addEventListener("click",()=>choose(true));
+  }catch(e){}
+  // При недоступном облаке или сбое резервного копирования сохраняем
+  // текущую игру на устройстве. Следующая запись снова проверит версию.
+  cloudReady=true;
 }
 async function loadProgress(){
   if(!cloud){
