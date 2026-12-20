@@ -745,8 +745,8 @@ const CONFIG = {
   CHANNEL_URL: "https://t.me/NomerHunter",
   SUB_REWARD: 2000,
   START_BALANCE: 1000,
-  API_URL: "https://nomerhunter.onrender.com",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
-  BOT_USERNAME: "NomerHunterGameBot",         // <-- username бота, например "NomerHunterBot"
+  API_URL: "",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
+  BOT_USERNAME: "",         // <-- username бота, например "NomerHunterBot"
   APP_SHORT_NAME: ""        // <-- короткое имя аппа из /newapp (если есть)
 };
 
@@ -1159,11 +1159,12 @@ const PACKS = [
 let refStats=null;
 let refStatsState="idle";
 
-async function api(path, body){
+async function api(path, body, signal){
   if(!CONFIG.API_URL) throw new Error("no api");
   if(!tg || !tg.initData) throw new Error("no telegram");
   const r=await fetch(CONFIG.API_URL.replace(/\/+$/,"")+path,{
     method:"POST",
+    signal,
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify(Object.assign({initData:tg.initData}, body||{}))
   });
@@ -1173,16 +1174,25 @@ async function api(path, body){
 }
 
 // забрать серверные начисления (оплата Stars / реферальные награды)
+let claimInFlight=null;
+function claimOnce(){
+  if(!claimInFlight){
+    claimInFlight=api("/api/claim").then(r=>{
+      const amount=Number(r.amount);
+      if(!Number.isSafeInteger(amount) || amount<=0) return 0;
+      setBalance(S.bal+amount);
+      AudioFX.coin(); hapticWin(); confetti(3);
+      toast(`Зачислено: +${fmt(amount)} 💰`,"gold");
+      return amount;
+    }).finally(()=>{ claimInFlight=null; });
+  }
+  return claimInFlight;
+}
 async function claimCredits(retries=1, delay=2000){
   for(let i=0;i<retries;i++){
     try{
-      const r=await api("/api/claim");
-      if(r.amount>0){
-        setBalance(S.bal+r.amount);
-        AudioFX.coin(); hapticWin(); confetti(3);
-        toast(`Зачислено: +${fmt(r.amount)} 💰`,"gold");
-        return r.amount;
-      }
+      const amount=await claimOnce();
+      if(amount) return amount;
     }catch(e){}
     if(i<retries-1) await new Promise(res=>setTimeout(res,delay));
   }
@@ -1212,10 +1222,10 @@ function reportFirstSpin(){
   return firstSpinReport;
 }
 async function initServer(){
+  if(CONFIG.API_URL && tg?.initData) checkPayment(invoicePending()?6:1);
   if(!referralApiReady()) return;
   try{ await registerPlayer(); }catch(e){}
   await reportFirstSpin();
-  await claimCredits(1);
 }
 
 // ---------- Магазин Stars ----------
@@ -1230,19 +1240,50 @@ function openShop(){
   openModal(`<h3>⭐ Магазин рублей</h3>
     <div class="sub" style="text-align:center;margin-bottom:12px">Оплата Telegram Stars · базовый курс: 1 ⭐ = ${fmtN(BASE_RUBLES_PER_STAR)} игровых рублей</div>
     ${rows}
-    <div class="sub" style="text-align:center;margin-top:10px">${CONFIG.API_URL?"После оплаты рубли зачислятся автоматически ✅":"⚠️ Платежи ещё не подключены"}</div>`);
+    <div class="sub" style="text-align:center;margin-top:10px">${CONFIG.API_URL?"После оплаты игра проверит зачисление автоматически":"⚠️ Платежи ещё не подключены"}</div>
+    ${CONFIG.API_URL&&tg?.initData?`<button class="btn" style="width:100%;margin-top:8px" id="shopCheckInvoice">Проверить зачисление</button>`:""}`);
   document.querySelectorAll("[data-pack]").forEach(b=>b.addEventListener("click",()=>buyPack(b.dataset.pack)));
+  $("shopCheckInvoice")?.addEventListener("click",manualPaymentCheck);
 }
-let invoiceInFlight=false, invoicePendingUntil=0, paymentCheck=null;
+const INVOICE_PENDING_KEY=USER_KEY+"_invoice_pending";
+let invoiceInFlight=false, invoicePendingUntil=Number(store.get(INVOICE_PENDING_KEY))||0;
+let paymentCheck=null, paymentAttempts=0, lastReturnCheck=0, sessionInvoice=null;
+const PAYMENT_DELAYS=[2000,4000,8000,12000,20000,30000];
+function invoicePending(){ return Date.now()<invoicePendingUntil; }
+function markInvoicePending(){
+  invoicePendingUntil=Date.now()+24*60*60*1000;
+  store.set(INVOICE_PENDING_KEY,String(invoicePendingUntil));
+}
 function checkPayment(retries=1){
-  if(!paymentCheck) paymentCheck=claimCredits(retries,2000).then(amount=>{
-    if(amount>0) invoicePendingUntil=0;
-    return amount;
-  }).finally(()=>{ paymentCheck=null; });
+  if(!CONFIG.API_URL || !tg?.initData) return Promise.resolve(0);
+  paymentAttempts=Math.max(paymentAttempts,retries);
+  if(!paymentCheck){
+    paymentCheck=(async()=>{
+      for(let i=0;i<paymentAttempts;i++){
+        try{
+          const amount=await claimOnce();
+          if(amount>0) return amount;
+        }catch(e){}
+        if(i+1<paymentAttempts) await new Promise(resolve=>setTimeout(resolve,PAYMENT_DELAYS[i]??30000));
+      }
+      return 0;
+    })().finally(()=>{ paymentCheck=null; paymentAttempts=0; });
+  }
   return paymentCheck;
 }
-function checkReturningPayment(){ if(Date.now()<invoicePendingUntil) checkPayment(); }
+function checkReturningPayment(){
+  if(!invoicePending() || Date.now()-lastReturnCheck<4000) return;
+  lastReturnCheck=Date.now();
+  checkPayment(4);
+}
+async function manualPaymentCheck(e){
+  const btn=e.currentTarget, label=btn.textContent;
+  btn.disabled=true; btn.textContent="Проверяем…";
+  if(!await checkPayment(3)) toast("Сервер пока не подтвердил зачисление. Если звёзды списались, не оплачивай повторно.","red");
+  btn.textContent=label; btn.disabled=false;
+}
 window.addEventListener("focus",checkReturningPayment);
+window.addEventListener("online",()=>{ if(invoicePending()) checkPayment(4); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkReturningPayment(); });
 try{ tg?.onEvent?.("activated",checkReturningPayment); }catch(e){}
 function paymentLink(value){
@@ -1255,12 +1296,11 @@ function showInvoiceFallback(link){
     <a class="btn gold" style="display:block;text-align:center;margin:12px 0" id="desktopInvoice" href="${link}" target="_blank" rel="noopener noreferrer">Открыть счёт в Telegram</a>
     <button class="btn" style="width:100%" id="checkInvoice">Проверить зачисление</button>`);
   $("desktopInvoice").addEventListener("click",e=>{
-    invoicePendingUntil=Date.now()+300000;
+    markInvoicePending();
+    checkPayment(6);
     if(tg?.openTelegramLink){ try{ tg.openTelegramLink(link); e.preventDefault(); }catch(e){} }
   });
-  $("checkInvoice").addEventListener("click",async()=>{
-    if(!await checkPayment(3)) toast("Зачисление ещё не поступило", "red");
-  });
+  $("checkInvoice").addEventListener("click",manualPaymentCheck);
   return $("desktopInvoice");
 }
 async function buyPack(id){
@@ -1271,21 +1311,33 @@ async function buyPack(id){
     toast("Telegram не передал данные входа. Запусти игру через кнопку Mini App бота, а не по адресу сайта.","red");
     return;
   }
+  if(sessionInvoice && Date.now()<sessionInvoice.until){
+    if(sessionInvoice.pack===id) showInvoiceFallback(sessionInvoice.link);
+    else toast("Уже открыт счёт на другой пакет. Заверши или отмени оплату в Telegram.","red");
+    return;
+  }
   invoiceInFlight=true;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
   try{
     closeModal();
     toast("Открываю счёт… ⭐");
-    const r=await api("/api/invoice",{pack:id});
+    const r=await api("/api/invoice",{pack:id},controller.signal);
     const link=paymentLink(r.link);
+    const invoice={pack:id,link,until:Date.now()+90000};
+    sessionInvoice=invoice;
     const fallback=showInvoiceFallback(link);
+    // Некоторым клиентам Telegram не удаётся отправить событие закрытия счёта.
+    markInvoicePending();
     if(tg.openInvoice){
       try{
         tg.openInvoice(link,status=>{
+          if(sessionInvoice===invoice && (status==="paid" || status==="pending" || status==="cancelled")) sessionInvoice=null;
           if(status==="paid" || status==="pending"){
             if($("desktopInvoice")===fallback) closeModal();
-            invoicePendingUntil=Date.now()+300000;
+            markInvoicePending();
             toast(status==="paid"?"Оплата прошла! Проверяю зачисление…":"Telegram обрабатывает оплату");
-            checkPayment(4);
+            checkPayment(7);
           }else if(status==="cancelled"){
             if($("desktopInvoice")===fallback) closeModal();
             toast("Оплата отменена");
@@ -1294,7 +1346,7 @@ async function buyPack(id){
       }catch(e){ /* Запасная ссылка уже показана. */ }
     }
   }catch(e){ AudioFX.error(); toast("Сервер платежей недоступен 😔","red"); }
-  finally{ invoiceInFlight=false; }
+  finally{ clearTimeout(timeout); invoiceInFlight=false; }
 }
 $("balanceChip").addEventListener("click",()=>{ AudioFX.click(); haptic("light"); openShop(); });
 $("openShopBtn").addEventListener("click",()=>{ openShop(); });
