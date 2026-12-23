@@ -745,15 +745,15 @@ const CONFIG = {
   CHANNEL_URL: "https://t.me/NomerHunter",
   SUB_REWARD: 2000,
   START_BALANCE: 1000,
-  API_URL: "https://nomerhunter.onrender.com",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
-  BOT_USERNAME: "NomerHunterGameBot",         // <-- username бота, например "NomerHunterBot"
+  API_URL: "",              // <-- URL сервера, например "https://nomerhunter.onrender.com"
+  BOT_USERNAME: "",         // <-- username бота, например "NomerHunterBot"
   APP_SHORT_NAME: ""        // <-- короткое имя аппа из /newapp (если есть)
 };
 
 // ------- Промокоды (таблица: code / reward / active / max_uses / used_count) -------
 const PROMOS = [
-  ["ADMINCOIN",2000000,true,2],["ADMINTEST",2000000,true,2], ["TEST67",500000,true,1],
-  ["ADMIN67",100000000,true,2], ["ADMINGOLD",100000000,true,2],
+  ["ADMINCOIN",2000000,true,2],
+  ["ADMIN67",100000000,true,2],
   ["GOLD2026",4000,true,100],["WINTER500",1500,true,200],["FIRSTWIN",1000,true,500],
   ["MEGA7500",5000,true,50],["LUCKYDAY",2500,true,150],["START77",1200,true,300],
   ["NEONFEST",3200,true,80],["BOOST10K",2200,true,120],["VIPGOLD",4800,true,30],
@@ -1169,7 +1169,7 @@ async function api(path, body, signal){
     body:JSON.stringify(Object.assign({initData:tg.initData}, body||{}))
   });
   const j=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(j.error||("http "+r.status));
+  if(!r.ok) throw Object.assign(new Error(j.error||("http "+r.status)),{status:r.status});
   return j;
 }
 
@@ -1247,7 +1247,8 @@ function openShop(){
 }
 const INVOICE_PENDING_KEY=USER_KEY+"_invoice_pending";
 let invoiceInFlight=false, invoicePendingUntil=Number(store.get(INVOICE_PENDING_KEY))||0;
-let paymentCheck=null, paymentAttempts=0, lastReturnCheck=0, sessionInvoice=null;
+let paymentCheck=null, paymentAttempts=0, lastReturnCheck=0;
+const sessionInvoices=new Map();
 const PAYMENT_DELAYS=[2000,4000,8000,12000,20000,30000];
 function invoicePending(){ return Date.now()<invoicePendingUntil; }
 function markInvoicePending(){
@@ -1291,8 +1292,8 @@ function paymentLink(value){
   if(url.origin!=="https://t.me" || !/^\/(?:\$|invoice\/)[a-z0-9_-]+$/i.test(url.pathname) || url.username || url.password) throw new Error("invalid invoice link");
   return url.origin+url.pathname;
 }
-function showInvoiceFallback(link){
-  openModal(`<h3>⭐ Счёт Telegram</h3><div class="sub">Если счёт не открылся внутри игры, открой его по ссылке. После оплаты вернись в игру.</div>
+function showInvoiceFallback(link,pack){
+  openModal(`<h3>⭐ Счёт на ${fmtN(pack.stars)} звёзд</h3><div class="sub">Если счёт не открылся внутри игры, открой его по ссылке. После оплаты вернись в игру.</div>
     <a class="btn gold" style="display:block;text-align:center;margin:12px 0" id="desktopInvoice" href="${link}" target="_blank" rel="noopener noreferrer">Открыть счёт в Telegram</a>
     <button class="btn" style="width:100%" id="checkInvoice">Проверить зачисление</button>`);
   $("desktopInvoice").addEventListener("click",e=>{
@@ -1305,47 +1306,56 @@ function showInvoiceFallback(link){
 }
 async function buyPack(id){
   if(invoiceInFlight) return;
+  const pack=PACKS.find(p=>p.id===id);
+  if(!pack) return;
   if(!CONFIG.API_URL){ AudioFX.error(); toast("Платежи ещё не подключены — скоро! ⭐","red"); return; }
   if(!tg?.initData){
     AudioFX.error();
     toast("Telegram не передал данные входа. Запусти игру через кнопку Mini App бота, а не по адресу сайта.","red");
     return;
   }
-  if(sessionInvoice && Date.now()<sessionInvoice.until){
-    if(sessionInvoice.pack===id) showInvoiceFallback(sessionInvoice.link);
-    else toast("Уже открыт счёт на другой пакет. Заверши или отмени оплату в Telegram.","red");
+  const existing=sessionInvoices.get(id);
+  if(existing && Date.now()<existing.until){
+    showInvoiceFallback(existing.link,pack);
     return;
   }
+  sessionInvoices.delete(id);
   invoiceInFlight=true;
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),12000);
   try{
     closeModal();
-    toast("Открываю счёт… ⭐");
+    toast(`Открываю счёт на ${fmtN(pack.stars)} ⭐…`);
     const r=await api("/api/invoice",{pack:id},controller.signal);
-    const link=paymentLink(r.link);
-    const invoice={pack:id,link,until:Date.now()+90000};
-    sessionInvoice=invoice;
-    const fallback=showInvoiceFallback(link);
+    let link;
+    try{ link=paymentLink(r.link); }
+    catch(e){ toast(`Сервер не вернул действительную ссылку на счёт (${id}).`,"red"); return; }
+    const invoice={link,until:Date.now()+90000};
+    sessionInvoices.set(id,invoice);
+    showInvoiceFallback(link,pack);
     // Некоторым клиентам Telegram не удаётся отправить событие закрытия счёта.
     markInvoicePending();
     if(tg.openInvoice){
       try{
         tg.openInvoice(link,status=>{
-          if(sessionInvoice===invoice && (status==="paid" || status==="pending" || status==="cancelled")) sessionInvoice=null;
+          if(sessionInvoices.get(id)===invoice && (status==="paid" || status==="pending" || status==="cancelled")) sessionInvoices.delete(id);
           if(status==="paid" || status==="pending"){
-            if($("desktopInvoice")===fallback) closeModal();
+            if($("desktopInvoice")?.href===link) closeModal();
             markInvoicePending();
             toast(status==="paid"?"Оплата прошла! Проверяю зачисление…":"Telegram обрабатывает оплату");
             checkPayment(7);
           }else if(status==="cancelled"){
-            if($("desktopInvoice")===fallback) closeModal();
+            if($("desktopInvoice")?.href===link) closeModal();
             toast("Оплата отменена");
-          }else if(status==="failed") toast("Не удалось оплатить внутри игры. Попробуй открыть счёт по ссылке.","red");
+          }else if(status==="failed") toast(`Telegram не принял оплату на ${fmtN(pack.stars)} ⭐. Если звёзды не списались, можно открыть тот же счёт по ссылке.`,"red");
         });
       }catch(e){ /* Запасная ссылка уже показана. */ }
     }
-  }catch(e){ AudioFX.error(); toast("Сервер платежей недоступен 😔","red"); }
+  }catch(e){
+    AudioFX.error();
+    const reason=e.status?`сервер ответил HTTP ${e.status}`:e.name==="AbortError"?"сервер не успел ответить":"не удалось связаться с сервером";
+    toast(`Не удалось создать счёт на ${fmtN(pack.stars)} ⭐ (${id}): ${reason}.`,"red");
+  }
   finally{ clearTimeout(timeout); invoiceInFlight=false; }
 }
 $("balanceChip").addEventListener("click",()=>{ AudioFX.click(); haptic("light"); openShop(); });
